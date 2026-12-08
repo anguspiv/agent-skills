@@ -125,6 +125,20 @@ Feeds `running-agent-teams` and the planning hub. Builds on
 Triggers: "diary entry", "log today", "what did we do", "write a handoff",
 end of a long session.
 
+## busybar family — status: idea
+
+Five skills for the BUSY Bar desk display: `busybar` (hub: connect, check
+firmware, route), `busybar-operate` (drive and manage a bar for someone),
+`busybar-widgets` (host programs on the HTTP API), `busybar-js-apps`
+(on-device apps), `busybar-catalog` (publish to apps.busy.app). The vendor
+already ships agent docs for making things (go.busy.app/agents), so these
+point there and add what it leaves out: operating a bar, version discipline,
+and where `typescript-standards` gives way to the app template. Full plan:
+[docs/superpowers/plans/2026-12-08-busybar-skills.md](superpowers/plans/2026-12-08-busybar-skills.md).
+
+Triggers: "BUSY Bar", "busybar", "set my bar to busy", "show X on the bar",
+"make a bar app", `10.0.4.20`, `@busy-app/*`, `busylib`.
+
 ## Suggested order
 
 1. `angusp-voice` — everything else writes through it, and the seed doc exists.
@@ -133,3 +147,4 @@ end of a long session.
 4. `project-diary` — small, and it makes the rest of this work resumable.
 5. `setting-up-projects`, `running-agent-teams` — large, depend on the above.
 6. `researching`, `writing-technical-docs`, `building-lessons` — when the first five are stable.
+7. `busybar` family — independent of the above; its own build order is in the plan.
