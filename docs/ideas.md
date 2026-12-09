@@ -136,7 +136,8 @@ and still stands alone outside Claude Code: `connecting-to-a-bar`,
 (go.busy.app/agents), so these skills point there and add what those docs
 leave out: operating a bar, checking the firmware version first, and where
 `typescript-standards` gives way to the app template. Baselines run on the
-Mac mini with the bar on USB. Full plan:
+Mac mini with the bar on USB. Comes after the repo moves to one folder per
+plugin (`plugins/<plugin>/skills/`), which is Stage 0 of the plan. Full plan:
 [docs/superpowers/plans/2026-12-08-busybar-skills.md](superpowers/plans/2026-12-08-busybar-skills.md).
 
 Triggers: "BUSY Bar", "busybar", "set my bar to busy", "show X on the bar",

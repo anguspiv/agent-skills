@@ -6,8 +6,9 @@ agent instructions for *making* things, so these skills route to that material
 and add what it leaves out: driving a bar day to day, version discipline, and
 my defaults.
 
-**Status:** plan, revised after review: a separate `busybar` plugin, and
-names following the published conventions. Nothing built. Each skill below starts as an `idea` in
+**Status:** plan, revised after review. The repo first moves to one folder
+per plugin (Stage 0), then gains a `busybar` plugin whose skill names follow
+the published conventions. Nothing built. Each skill below starts as an `idea` in
 [docs/ideas.md](../../ideas.md) and follows the repo's rule: baseline run
 without the skill first, then the smallest skill that fixes what went wrong.
 
@@ -55,44 +56,78 @@ firmware rejects every draw request while a busy session is active.
    `package-lock.json` or pnpm with `packageManager` pinned, and the JS
    runtime has its own constraints. A skill has to say which rule wins.
 
-## Packaging: a `busybar` plugin in this marketplace
+## Packaging: one folder per plugin
 
 Claude Code names a plugin skill `/<plugin-name>:<skill-name>`. The prefix is
-the plugin's manifest `name`, and the skill part is the directory name (or a
-frontmatter `name` that overrides it). So `/busybar:...` needs a plugin called
-`busybar`; inside `anguspiv-skills` the commands would read
-`/anguspiv-skills:...`. Claude Code also has no nested skills: it scans one
-level, `skills/<name>/SKILL.md`. Subfolder namespacing exists only for agents
-and the legacy `commands/` folder.
+the plugin's manifest `name`, not the repo or marketplace name, and the skill
+part is the folder name. So `/busybar:...` needs a plugin called `busybar`.
+Claude Code has no nested skills: it scans one level, `skills/<name>/SKILL.md`.
+Subfolder namespacing exists only for agents and the legacy `commands/`
+folder.
 ([skills](https://code.claude.com/docs/en/skills.md),
 [plugin components](https://code.claude.com/docs/en/plugins/components.md),
 [manifest reference](https://code.claude.com/docs/en/plugins/manifest-reference.md))
 
-The layout that gives `/busybar:<skill>` and keeps one repo and one install
-source is a second plugin in this repo's marketplace:
-
-```
-.claude-plugin/marketplace.json     lists anguspiv-skills (source ./) and busybar (source ./plugins/busybar)
-plugins/busybar/.claude-plugin/plugin.json
-plugins/busybar/skills/<skill>/SKILL.md
-```
-
-Users install it with `claude plugin install busybar@anguspiv-skills`. One
-marketplace holding several plugins with `./plugins/<name>` sources is the
-documented pattern
+One marketplace listing several plugins, each from its own `./plugins/<name>`
+folder, is the documented pattern
 ([create a marketplace](https://code.claude.com/docs/en/plugins/create-marketplace.md)).
-The marketplace entry name and the manifest name are both `busybar`, because
-the docs warn against letting them differ.
+Adding `busybar` already means every script has to handle more than one
+plugin. Leaving `anguspiv-skills` at the root and putting `busybar` under
+`plugins/` would leave the scripts with two cases forever. So the repo moves
+to one folder per plugin first, while it has three skills at 0.1.0.
 
-Two things to confirm before building skills (Task 0):
+### Target layout
 
-- `npx skills` reads skills declared in `.claude-plugin/marketplace.json`, but
-  its docs don't say it follows a `./plugins/busybar` source. Test it on a
-  branch; if it fails, list the skill paths explicitly in the manifest.
-- The repo scripts assume one plugin rooted at `./`: `scripts/lib/skills.mjs`
-  scans only `skills/`, and `catalog.mjs`, `package.mjs`, `validate.mjs`,
-  the README table, the Pages index, and release-please all expect one
-  plugin version. They need a plugin list.
+```
+.claude-plugin/marketplace.json          generated; lists every plugin in plugins/
+plugins/
+  anguspiv-skills/
+    .claude-plugin/plugin.json           generated; version owned by release-please
+    skills/angusp-voice/
+    skills/typescript-standards/
+    skills/writing-issues/
+  busybar/
+    .claude-plugin/plugin.json
+    skills/<skill>/
+evals/<skill>/                           stays at the root, so evals never ship in a plugin zip
+scripts/                                 shared; loops over plugins/*
+release-please-config.json               one package per plugin
+```
+
+Skill names stay unique across the whole repo, not just within a plugin.
+`npx skills` installs by bare name and keeps only the first duplicate, and
+`evals/<skill>/` assumes it.
+
+### What stays and what changes
+
+Unchanged for anyone with the plugin installed: the marketplace name, the
+plugin name `anguspiv-skills`, the install command
+`claude plugin install anguspiv-skills@anguspiv-skills`, and every
+`/anguspiv-skills:<skill>` command. `git mv` keeps each skill's history.
+
+Changes:
+
+| Area | Now | After |
+| --- | --- | --- |
+| Skill paths | `skills/<skill>/` | `plugins/<plugin>/skills/<skill>/` |
+| Marketplace entry `source` | `./` | `./plugins/<plugin>` |
+| Plugin zip | the whole repo root, minus exclusions | the plugin folder only |
+| Release tags | `v0.1.0` | `anguspiv-skills-v0.2.0`, `busybar-v0.1.0` (release-please `include-component-in-tag`) |
+| Changelog | root `CHANGELOG.md` | one per plugin folder; the root file stays as history up to 0.1.0 |
+| Stale-version check | compares against the latest `v*` tag | compares each plugin's skills against that plugin's latest tag |
+| README table, Pages index | one list | grouped by plugin, each with its install command |
+| `npm run new` | `new <skill>` | `new <plugin> <skill>` |
+| CI plugin validate | `.claude-plugin/plugin.json` | each `plugins/*/.claude-plugin/plugin.json` |
+
+### Risk: `npx skills` discovery
+
+`npx skills add anguspiv/agent-skills` finds today's skills because they sit in
+a root `skills/` folder, which it scans. Its docs say it also reads skills
+declared in `.claude-plugin/marketplace.json` and `plugin.json`, and falls back
+to a recursive search when the standard folders are empty. They don't confirm
+that it finds `plugins/*/skills/`. Step 0.1 settles this before anything
+moves. Fallback if it fails: list each skill's path in the plugin manifest's
+`skills` key, which the installer's docs say it reads.
 
 ## Naming
 
@@ -258,7 +293,7 @@ bar on USB:
    no emulator, so fixtures are responses recorded on the Mac mini: an OpenAPI
    excerpt, a `/api/status/firmware` body, a `/api/screen` payload, and a draw
    refused during a busy session.
-4. **Re-run** on the Mac mini with the skill installed from the branch
+4. **Re-run** on the Mac mini with the plugin installed from the branch
    (`claude plugin marketplace add <path to checkout>`), then mark the skill
    `tested` in `docs/ideas.md`.
 
@@ -282,26 +317,77 @@ Example baseline scenarios:
 
 Settled:
 
-1. Packaging: a `busybar` plugin in this repo's marketplace, so commands
+1. Packaging: one folder per plugin under `plugins/`, `anguspiv-skills` keeps
+   its name, and the BUSY Bar skills go in a `busybar` plugin, so commands
    read `/busybar:<skill>`.
-2. Testing: on the Mac mini, with the bar on USB.
+2. Restructure first, as its own PR, before any BUSY Bar skill.
+3. Each plugin is its own release-please package with its own version, tag,
+   and changelog.
+4. Testing: on the Mac mini, with the bar on USB.
 
 Open, each with a default:
 
-3. Widget language? Default: TypeScript, to match `typescript-standards`.
+5. Widget language? Default: TypeScript, to match `typescript-standards`.
    Python only for existing Python projects.
-4. Ship a helper script shared by skills 1 to 3? Default: no, until a baseline
+6. Ship a helper script shared by skills 1 to 3? Default: no, until a baseline
    shows the need.
-5. Version the `busybar` plugin separately from `anguspiv-skills` in
-   release-please? Default: yes, as a second release-please package, so a
-   BUSY Bar fix doesn't bump the other plugin.
+7. Rename the existing three skills to the verb-first pattern? Default: no.
+   Renames break existing installs and cross-references, and noun phrases are
+   acceptable under the guidance. Revisit if a fourth noun-named skill
+   appears.
 
 ## Build order
 
-0. **Plugin tooling:** teach the scripts about more than one plugin, add the
-   `busybar` entry, and confirm `claude plugin validate --strict .` and
-   `npx skills add` both see a placeholder skill. Its own PR, no skill
-   content.
+### Stage 0: restructure the repo (one PR, no skill content changes)
+
+Commit scope `refactor` or `ci`, so no skill version bumps.
+
+- **0.1 Discovery spike.** On a throwaway branch, `git mv skills
+  plugins/anguspiv-skills/skills`, point the marketplace entry at
+  `./plugins/anguspiv-skills`, push, and point both installers at that branch: `npx skills add` (check its
+  help for how to name a branch and list without installing) and
+  `claude plugin marketplace add`. Pass: all three skills
+  are listed by both. If `npx skills` misses them, retry with the skill paths
+  listed in `plugin.json`. Record the result in this plan before 0.2.
+- **0.2 Scripts.** Change `scripts/lib/skills.mjs` to list plugins
+  (`plugins/*/.claude-plugin/plugin.json`, or the folder name until it is
+  generated) and skills per plugin. Then update the callers: `catalog.mjs` (one
+  `plugin.json` per plugin, a marketplace entry each, README and Pages grouped
+  by plugin), `validate.mjs` (names unique repo-wide; folder matches name),
+  `package.mjs` (one zip per plugin from its folder, one `.skill` per skill),
+  `new.mjs` (`new <plugin> <skill>`), and `git.mjs` (latest tag per plugin
+  component). Tests first: add a two-plugin fixture under
+  `scripts/lib/fixtures/` and make the existing tests pass with it.
+- **0.3 Move.** `git mv skills/* plugins/anguspiv-skills/skills/`. Run
+  `npm run catalog` to regenerate the marketplace, plugin manifest, README,
+  and Pages. Update paths in `docs/contributing.md`, the README's "How this
+  repo works", and `.github/ISSUE_TEMPLATE/config.yml`.
+- **0.4 Releases.** Change `release-please-config.json` to key the package at
+  `plugins/anguspiv-skills` with `include-component-in-tag: true` and
+  `extra-files` pointing at that plugin's `plugin.json`. Move the manifest
+  entry in `.release-please-manifest.json` to the new path, keeping `0.1.0`.
+  The plugin version moves out of the root `package.json`, which becomes the
+  private tooling package. Update `release.yml` to package and upload assets
+  per released plugin (release-please outputs `paths_released`). Add
+  `bootstrap-sha` or a `last-release-sha` so release-please doesn't re-read
+  all of history for the new path.
+- **0.5 CI.** Validate each `plugins/*/.claude-plugin/plugin.json` with
+  `claude plugin validate --strict`. Add the `npx skills` discovery check from
+  0.1 as a CI step, so a future layout change can't silently break that
+  install route.
+- **0.6 Verify.** `npm run check` passes. `claude plugin validate --strict .`
+  passes. On the Mac mini: `claude plugin marketplace update`, then
+  `/anguspiv-skills:writing-issues` still resolves for an existing install.
+  `npx skills add anguspiv/agent-skills` lists all three skills.
+
+### Stage 1: add the `busybar` plugin
+
+- **1.0** `npm run new -- busybar connecting-to-a-bar` creates the plugin and
+  its first skill. Add the release-please package, then confirm
+  `claude plugin install busybar@anguspiv-skills` and `npx skills` both see it.
+
+### Stage 2: BUSY Bar skills, in order
+
 1. `connecting-to-a-bar`: every other skill depends on it.
 2. `controlling-a-bar`: the biggest gap; nothing upstream covers it.
 3. `maintaining-a-bar`: shares skill 2's fixtures.
