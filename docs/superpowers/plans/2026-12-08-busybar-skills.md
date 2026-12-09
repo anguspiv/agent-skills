@@ -396,9 +396,14 @@ Commit scope `refactor` or `ci`, so no skill version bumps.
 
 ### Stage 1: add the `busybar` plugin
 
-- **1.0** `npm run new -- busybar connecting-to-a-bar` creates the plugin and
-  its first skill. Add the release-please package, then confirm
-  `claude plugin install busybar@anguspiv-skills` and `npx skills` both see it.
+- **1.0** `npm run new -- busybar` creates the plugin with no skills and
+  registers it with release-please at 0.0.0. The marketplace, README and Pages
+  leave out a plugin with no skills, because Claude Code installs from `main`,
+  not from releases: a template skill merged early would go live. The plugin
+  appears once its first skill lands.
+- **1.1** The baseline kit for `connecting-to-a-bar`, in
+  `evals/connecting-to-a-bar/`: five scenarios with assertions, a script that
+  records real bar responses as fixtures, and a runbook for the Mac mini.
 
 ### Stage 2: BUSY Bar skills, in order
 

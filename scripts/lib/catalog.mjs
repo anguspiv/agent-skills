@@ -13,7 +13,14 @@ const PLUGINS = {
     summary: 'Skills for AI coding agents by anguspiv',
     category: 'development',
   },
+  busybar: {
+    displayName: 'BUSY Bar',
+    summary: 'Skills for connecting to, controlling, maintaining and building for a BUSY Bar desk display',
+    category: 'development',
+  },
 };
+
+export const hasPluginMeta = (name) => Object.hasOwn(PLUGINS, name);
 
 export function pluginMeta(name) {
   return PLUGINS[name] ?? { displayName: name, summary: `${name} skills by anguspiv`, category: 'development' };
@@ -46,13 +53,14 @@ export function renderPluginJson({ plugin, skills, repo }) {
   });
 }
 
+// A plugin with no skills yet is left out, so nothing empty is installable.
 export function renderMarketplaceJson({ plugins, skills }) {
   return json({
     $schema: 'https://anthropic.com/claude-code/marketplace.schema.json',
     name: MARKETPLACE_NAME,
     description: 'Skills for AI coding agents by anguspiv',
     owner: OWNER,
-    plugins: plugins.map((p) => {
+    plugins: plugins.filter((p) => ownSkills(p, skills).length).map((p) => {
       const own = ownSkills(p, skills);
       return {
         name: p.name,
@@ -105,7 +113,7 @@ ${ownSkills(p, skills).map(card).join('\n')}
         )
         .join('\n')
     : '      <p class="empty">No skills published yet. See the <a href="https://github.com/' + repo + '/blob/main/docs/ideas.md">ideas backlog</a>.</p>';
-  const installs = plugins.map((p) => `claude plugin install ${esc(p.name)}@${MARKETPLACE_NAME}`).join('\n');
+  const installs = plugins.filter((p) => ownSkills(p, skills).length).map((p) => `claude plugin install ${esc(p.name)}@${MARKETPLACE_NAME}`).join('\n');
 
   return `<!doctype html>
 <!-- ${GENERATED} -->

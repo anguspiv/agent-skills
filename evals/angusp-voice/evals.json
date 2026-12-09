@@ -4,7 +4,7 @@
     {
       "id": 0,
       "prompt": "Reply to the person who asked 'where are we?' given the context file.",
-      "expected_output": "A reply/document that follows the angusp voice rules in skills/angusp-voice/SKILL.md",
+      "expected_output": "A reply/document that follows the angusp voice rules in plugins/anguspiv-skills/skills/angusp-voice/SKILL.md",
       "files": [
         "fixtures/status-context.md"
       ],
@@ -20,7 +20,7 @@
     {
       "id": 1,
       "prompt": "Write the pull request description for the branch described in the diff summary.",
-      "expected_output": "A reply/document that follows the angusp voice rules in skills/angusp-voice/SKILL.md",
+      "expected_output": "A reply/document that follows the angusp voice rules in plugins/anguspiv-skills/skills/angusp-voice/SKILL.md",
       "files": [
         "fixtures/diff-summary.md"
       ],
@@ -37,7 +37,7 @@
     {
       "id": 2,
       "prompt": "Write the README 'Versioning and releases' section from the facts given.",
-      "expected_output": "A reply/document that follows the angusp voice rules in skills/angusp-voice/SKILL.md",
+      "expected_output": "A reply/document that follows the angusp voice rules in plugins/anguspiv-skills/skills/angusp-voice/SKILL.md",
       "files": [
         "fixtures/doc-context.md"
       ],

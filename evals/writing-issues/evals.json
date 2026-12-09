@@ -4,7 +4,7 @@
     {
       "id": 0,
       "prompt": "Open the issue for plan task 7, following the project's issue conventions given in the context.",
-      "expected_output": "An issue title and body that follow skills/writing-issues/SKILL.md",
+      "expected_output": "An issue title and body that follow plugins/anguspiv-skills/skills/writing-issues/SKILL.md",
       "files": [
         "fixtures/plan-task.md"
       ],
@@ -22,7 +22,7 @@
     {
       "id": 1,
       "prompt": "File the bug the owner described in chat, for a repo with no issue template.",
-      "expected_output": "An issue title and body that follow skills/writing-issues/SKILL.md",
+      "expected_output": "An issue title and body that follow plugins/anguspiv-skills/skills/writing-issues/SKILL.md",
       "files": [
         "fixtures/bug-report.md"
       ],
@@ -40,7 +40,7 @@
     {
       "id": 2,
       "prompt": "Open an issue proposing the split into one plugin per skill, laying out the decisions for the owner.",
-      "expected_output": "An issue title and body that follow skills/writing-issues/SKILL.md",
+      "expected_output": "An issue title and body that follow plugins/anguspiv-skills/skills/writing-issues/SKILL.md",
       "files": [
         "fixtures/proposal.md"
       ],

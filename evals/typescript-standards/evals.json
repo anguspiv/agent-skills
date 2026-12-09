@@ -4,7 +4,7 @@
     {
       "id": 0,
       "prompt": "Add parseQuantity to the published @kitchen/units package: source, tests, exports, changeset.",
-      "expected_output": "Files or a review that follow skills/typescript-standards/SKILL.md",
+      "expected_output": "Files or a review that follow plugins/anguspiv-skills/skills/typescript-standards/SKILL.md",
       "files": [
         "fixtures/implement.md"
       ],
@@ -22,7 +22,7 @@
     {
       "id": 1,
       "prompt": "Review the @kitchen/pantry PR diff against the repo's TypeScript standards and post the review.",
-      "expected_output": "Files or a review that follow skills/typescript-standards/SKILL.md",
+      "expected_output": "Files or a review that follow plugins/anguspiv-skills/skills/typescript-standards/SKILL.md",
       "files": [
         "fixtures/review.md",
         "fixtures/review-diff/pantry.diff"
@@ -44,7 +44,7 @@
     {
       "id": 2,
       "prompt": "Scaffold a new published package @kitchen/report in the pnpm + turbo workspace so lint, typecheck, test, and build pass.",
-      "expected_output": "Files or a review that follow skills/typescript-standards/SKILL.md",
+      "expected_output": "Files or a review that follow plugins/anguspiv-skills/skills/typescript-standards/SKILL.md",
       "files": [
         "fixtures/scaffold.md"
       ],

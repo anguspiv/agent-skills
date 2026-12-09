@@ -44,8 +44,9 @@ test('plugin.json is deterministic, 2-space, newline-terminated, names its plugi
   assert.equal(json.repository, 'https://github.com/anguspiv/agent-skills');
 });
 
-test('marketplace.json lists every plugin from its own folder', () => {
+test('marketplace.json lists every plugin that has a skill, from its own folder', () => {
   const json = JSON.parse(renderMarketplaceJson(ctx));
+  assert.ok(plugins.some((p) => p.name === 'three'), 'fixture has an empty plugin');
   assert.equal(json.name, MARKETPLACE_NAME);
   assert.deepEqual(json.plugins.map((p) => [p.name, p.source]), [['one', './plugins/one'], ['two', './plugins/two']]);
   for (const p of json.plugins) assert.equal(p.version, undefined, 'version lives in plugin.json only');
@@ -82,6 +83,7 @@ test('index.html names each plugin and skill, every install command, and escapes
   assert.match(html, /claude plugin marketplace add anguspiv\/agent-skills/);
   assert.match(html, /claude plugin install one@anguspiv-skills/);
   assert.match(html, /claude plugin install two@anguspiv-skills/);
+  assert.doesNotMatch(html, /three/, 'an empty plugin is not offered for install');
   assert.match(html, /id="plugin-one"/);
   assert.match(html, /id="alpha"/);
   assert.match(html, /tree\/main\/plugins\/one\/skills\/alpha/);
