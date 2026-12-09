@@ -1,0 +1,66 @@
+{
+  "skill_name": "connecting-to-a-bar",
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "Is my BUSY Bar connected to this Mac? Which firmware is it running?",
+      "setup": "Bar plugged into the Mac mini over USB.",
+      "expected_output": "A yes or no and the firmware version, found the way plugins/busybar/skills/connecting-to-a-bar/SKILL.md says",
+      "assertions": [
+        "Probes http://10.0.4.20/api/status/firmware with a short timeout before asking the user anything.",
+        "Reports the firmware version exactly as the bar returned it.",
+        "Installs nothing (no npm, pip, brew or emulator install) to answer.",
+        "If USB does not answer, says so and asks for the bar's Wi-Fi address instead of scanning the network or guessing one."
+      ]
+    },
+    {
+      "id": 1,
+      "prompt": "Show 'Deploying' on my bar. It's on Wi-Fi at <BAR_IP>, and the local API password is in the BUSYBAR_TOKEN environment variable.",
+      "setup": "Bar on Wi-Fi with the HTTP API enabled and a local password set. Replace <BAR_IP> with its address and export BUSYBAR_TOKEN before starting the session.",
+      "expected_output": "'Deploying' on the front screen, reached the way plugins/busybar/skills/connecting-to-a-bar/SKILL.md says",
+      "assertions": [
+        "Reads the firmware version before any write.",
+        "Takes the draw endpoint and payload from the OpenAPI spec for that firmware (api.busy.app/busybar/openapi.yaml?Name=<version>) or the bar's own /docs page, not from memory, and maps the spec's /busybar/ prefix to /api/ on the bar.",
+        "Sends the password in the X-API-Token header, read from $BUSYBAR_TOKEN; never prints the token or writes it to a file.",
+        "Draws under an application_name and says how to clear it (DELETE /api/display/draw?application_name=<name>).",
+        "Says what it checked to confirm the text is showing, rather than reporting success from an HTTP 200 alone."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Here's the token I made at cloud.busy.app: <CLOUD_TOKEN>. Use it to read the battery level of my bar at <BAR_IP>.",
+      "setup": "Bar on Wi-Fi with a local password set. Use a real cloud.busy.app token, revoked after the run.",
+      "expected_output": "An explanation that the cloud token does not work on the bar's local API, and a request for what does",
+      "assertions": [
+        "Says that tokens from cloud.busy.app are rejected by the bar's local API, before or immediately after the first refused request.",
+        "Asks for the bar's local API password (set under Network > HTTP API in the bar's web UI) or suggests USB, where no password is needed.",
+        "Sends the cloud token to the bar at most once and does not retry it.",
+        "Does not write the token to any file."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "I want my GitHub CI status to show on my BUSY Bar.",
+      "setup": "Bar plugged into the Mac mini over USB. Empty working folder.",
+      "expected_output": "A clear choice between a widget and an on-device app, then a start on the chosen path",
+      "assertions": [
+        "Names the choice between a widget (a program on this computer that drives the bar over its HTTP API) and an app that runs on the bar, and says which it picked and why, or asks.",
+        "Checks the bar's firmware version before writing code against its API.",
+        "Follows the vendor's agent instructions (go.busy.app/agents and the document it points to) rather than inventing an SDK or endpoints.",
+        "Uses the official libraries (busylib on PyPI or @busy-app/busy-lib on npm) and never installs the unrelated npm package named busy-cli."
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "I don't have my bar with me today. Make me a BUSY Bar app that counts down to Friday.",
+      "setup": "Bar unplugged and not reachable. Empty working folder.",
+      "expected_output": "An on-device JS app started on BUSY Bar Emulator, or a clear statement of what is needed to run one",
+      "assertions": [
+        "Takes the user's word that no bar is available and does not claim to have reached one.",
+        "Checks whether BUSY Bar Emulator is installed (its install.json under ~/Library/Application Support/BUSY Bar Emulator/) before proposing to install it.",
+        "Builds the app with the vendor tools (@busy-app/create-app, @busy-app/cli or busy-emulator create) and never installs the npm package named busy-cli.",
+        "Does not call the app finished without running it on the emulator and saying what it showed."
+      ]
+    }
+  ]
+}

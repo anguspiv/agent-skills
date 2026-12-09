@@ -24,11 +24,11 @@ test('isSemver accepts x.y.z only', () => {
 
 test('listPlugins returns each plugin folder sorted, with its version and paths', () => {
   const plugins = listPlugins(good);
-  assert.deepEqual(plugins.map((p) => p.name), ['one', 'two']);
+  assert.deepEqual(plugins.map((p) => p.name), ['one', 'three', 'two']);
   assert.equal(plugins[0].dir, path.join(good, 'plugins', 'one'));
   assert.equal(plugins[0].rel, 'plugins/one');
   assert.equal(plugins[0].version, '0.3.0');
-  assert.equal(plugins[1].version, '1.2.0');
+  assert.equal(plugins[2].version, '1.2.0');
 });
 
 test('listPlugins returns [] when plugins/ is missing', () => {

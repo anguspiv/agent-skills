@@ -14,6 +14,17 @@
           "jsonpath": "$.version"
         }
       ]
+    },
+    "plugins/busybar": {
+      "component": "busybar",
+      "package-name": "busybar",
+      "extra-files": [
+        {
+          "type": "json",
+          "path": ".claude-plugin/plugin.json",
+          "jsonpath": "$.version"
+        }
+      ]
     }
   },
   "changelog-sections": [
