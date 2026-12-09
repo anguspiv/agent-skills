@@ -10,25 +10,36 @@ function git(cwd, ...args) {
   }
 }
 
-/** Newest `v*` tag by version sort, or null when there is none. */
-export function latestTag(root) {
-  const out = git(root, 'tag', '--list', 'v*', '--sort=-v:refname');
-  if (!out) return null;
-  return out.split('\n')[0] || null;
+const newest = (root, pattern) => git(root, 'tag', '--list', pattern, '--sort=-v:refname')?.split('\n')[0] || null;
+
+/**
+ * Newest `<plugin>-v*` tag by version sort. Falls back to the legacy `v*` tags
+ * from before the repo held more than one plugin. Null when there is neither.
+ */
+export function latestTag(root, plugin) {
+  return newest(root, `${plugin}-v*`) ?? newest(root, 'v*');
 }
 
 /**
- * Skills whose files changed since `tag` while `metadata.version` stayed the
- * same. Skills that did not exist at the tag are new, not stale.
+ * Skills of `plugin` whose files changed since `tag` while `metadata.version`
+ * stayed the same. Skills that did not exist at the tag are new, not stale. A
+ * skill is looked up at the tag under its current path, then under the legacy
+ * `skills/<name>` path, and a pure rename does not count as a change.
  * @returns {{name:string, version:string}[]}
  */
-export function staleVersions(root, tag) {
+export function staleVersions(root, plugin, tag) {
   const stale = [];
-  for (const skill of listSkills(root)) {
-    const changed = git(root, 'diff', '--name-only', tag, '--', `skills/${skill.name}`);
+  for (const skill of listSkills(root, plugin)) {
+    const legacy = `skills/${skill.name}`;
+    const oldPath = [skill.rel, legacy].find((p) => git(root, 'cat-file', '-e', `${tag}:${p}/SKILL.md`) !== null);
+    if (!oldPath) continue;
+    const old = git(root, 'show', `${tag}:${oldPath}/SKILL.md`);
+    // git diff against a tag skips untracked files, so a new reference file
+    // added to an existing skill is caught by ls-files instead.
+    const changes = git(root, 'diff', '--name-status', '-M', tag, '--', oldPath, skill.rel) ?? '';
+    const untracked = git(root, 'ls-files', '--others', '--exclude-standard', '--', skill.rel) ?? '';
+    const changed = changes.split('\n').some((l) => l && !l.startsWith('R100')) || untracked !== '';
     if (!changed) continue;
-    const old = git(root, 'show', `${tag}:skills/${skill.name}/SKILL.md`);
-    if (old === null) continue;
     const oldVersion = parseFrontmatter(old).data.metadata?.version;
     if (oldVersion === skill.data.metadata?.version) stale.push({ name: skill.name, version: skill.data.metadata?.version });
   }

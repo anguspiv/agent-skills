@@ -2,9 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { listSkills } from './skills.mjs';
+import { listPlugins, listSkills } from './skills.mjs';
 import {
-  PLUGIN_NAME,
+  MARKETPLACE_NAME,
+  pluginMeta,
   renderPluginJson,
   renderMarketplaceJson,
   renderReadmeTable,
@@ -15,38 +16,55 @@ import {
 } from './catalog.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const skills = listSkills(path.join(here, 'fixtures', 'good'));
-const ctx = { version: '0.1.0', skills, repo: 'anguspiv/agent-skills' };
+const root = path.join(here, 'fixtures', 'good');
+const plugins = listPlugins(root);
+const skills = listSkills(root);
+const repo = 'anguspiv/agent-skills';
+const ctx = { plugins, skills, repo };
 
-test('plugin.json is deterministic, 2-space, newline-terminated, names the plugin', () => {
-  const out = renderPluginJson(ctx);
-  assert.equal(out, renderPluginJson(ctx));
+test('pluginMeta knows anguspiv-skills and falls back for a new plugin', () => {
+  assert.equal(pluginMeta('anguspiv-skills').displayName, 'anguspiv skills');
+  const fallback = pluginMeta('brand-new');
+  assert.equal(fallback.displayName, 'brand-new');
+  assert.ok(fallback.summary.length > 0);
+});
+
+test('plugin.json is deterministic, 2-space, newline-terminated, names its plugin and version', () => {
+  const plugin = plugins[0];
+  const out = renderPluginJson({ plugin, skills: listSkills(root, plugin.name), repo });
+  assert.equal(out, renderPluginJson({ plugin, skills: listSkills(root, plugin.name), repo }));
   assert.ok(out.endsWith('}\n'));
   const json = JSON.parse(out);
-  assert.equal(json.name, PLUGIN_NAME);
-  assert.equal(json.version, '0.1.0');
+  assert.equal(json.name, 'one');
+  assert.equal(json.version, '0.3.0');
+  assert.ok(json.author?.name, 'author is required by claude plugin validate --strict');
   assert.deepEqual(json.keywords.slice(0, 2), ['agent-skills', 'claude-code']);
+  assert.ok(json.keywords.includes('alpha'));
+  assert.ok(!json.keywords.includes('beta'), 'only its own skills');
   assert.equal(json.repository, 'https://github.com/anguspiv/agent-skills');
 });
 
-test('marketplace.json entry name equals plugin name and source is the root', () => {
+test('marketplace.json lists every plugin from its own folder', () => {
   const json = JSON.parse(renderMarketplaceJson(ctx));
-  assert.equal(json.name, PLUGIN_NAME);
-  assert.equal(json.plugins.length, 1);
-  assert.equal(json.plugins[0].name, PLUGIN_NAME);
-  assert.equal(json.plugins[0].source, './');
-  assert.equal(json.plugins[0].version, undefined, 'version lives in plugin.json only');
-  assert.match(json.plugins[0].description, /alpha, beta/);
+  assert.equal(json.name, MARKETPLACE_NAME);
+  assert.deepEqual(json.plugins.map((p) => [p.name, p.source]), [['one', './plugins/one'], ['two', './plugins/two']]);
+  for (const p of json.plugins) assert.equal(p.version, undefined, 'version lives in plugin.json only');
+  assert.match(json.plugins[0].description, /alpha/);
+  assert.doesNotMatch(json.plugins[0].description, /beta/);
+  assert.ok(json.plugins[1].keywords.includes('beta'));
 });
 
-test('README table lists each skill with version and link', () => {
-  const table = renderReadmeTable(skills);
-  assert.match(table, /\| \[alpha\]\(skills\/alpha\) \| 1\.0\.0 \| Use when testing/);
-  assert.match(table, /\| \[beta\]\(skills\/beta\) \| 0\.2\.1 \|/);
+test('README table groups skills by plugin with an install line and links to the skill folder', () => {
+  const table = renderReadmeTable(ctx);
+  assert.match(table, /### one\n/);
+  assert.match(table, /claude plugin install one@anguspiv-skills/);
+  assert.match(table, /\| \[alpha\]\(plugins\/one\/skills\/alpha\) \| 1\.0\.0 \| Use when testing/);
+  assert.match(table, /### two\n[\s\S]*\| \[beta\]\(plugins\/two\/skills\/beta\) \| 0\.2\.1 \|/);
+  assert.ok(table.indexOf('### one') < table.indexOf('### two'));
 });
 
 test('README table says so when there are no skills', () => {
-  assert.match(renderReadmeTable([]), /No skills yet/);
+  assert.match(renderReadmeTable({ plugins: [], skills: [], repo }), /No skills yet/);
 });
 
 test('replaceBetweenMarkers is idempotent and keeps the markers', () => {
@@ -57,16 +75,19 @@ test('replaceBetweenMarkers is idempotent and keeps the markers', () => {
   assert.throws(() => replaceBetweenMarkers('no markers', '<!-- s -->', '<!-- e -->', 'x'), /markers/);
 });
 
-test('index.html names each skill, both install commands, and escapes html', () => {
+test('index.html names each plugin and skill, every install command, and escapes html', () => {
   const html = renderIndexHtml(ctx);
   assert.match(html, /<title>agent-skills<\/title>/);
   assert.match(html, /npx skills add anguspiv\/agent-skills/);
   assert.match(html, /claude plugin marketplace add anguspiv\/agent-skills/);
-  assert.match(html, /claude plugin install anguspiv-skills@anguspiv-skills/);
+  assert.match(html, /claude plugin install one@anguspiv-skills/);
+  assert.match(html, /claude plugin install two@anguspiv-skills/);
+  assert.match(html, /id="plugin-one"/);
   assert.match(html, /id="alpha"/);
+  assert.match(html, /tree\/main\/plugins\/one\/skills\/alpha/);
   assert.match(html, /&lt;first&gt;/);
   assert.doesNotMatch(html, /<first>/);
-  assert.doesNotMatch(html, /Plugin v/, 'plugin version must not be embedded: release-please bumps it without regenerating');
+  assert.doesNotMatch(html, /0\.3\.0|1\.2\.0/, 'plugin versions must not be embedded: release-please bumps them without regenerating');
   assert.match(html, /v1\.0\.0/, 'per-skill versions still render');
 });
 

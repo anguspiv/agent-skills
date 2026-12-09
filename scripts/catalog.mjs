@@ -1,13 +1,13 @@
 #!/usr/bin/env node
-// Regenerate every derived file from skills/*/SKILL.md and package.json.
-//   node scripts/catalog.mjs            write plugin.json, marketplace.json, README table, docs/index.html
+// Regenerate every derived file from plugins/*/skills/*/SKILL.md and each plugin's package.json.
+//   node scripts/catalog.mjs            write each plugin.json, marketplace.json, README table, docs/index.html
 //   node scripts/catalog.mjs --check    exit 1 if any generated file is out of date (CI)
 //   node scripts/catalog.mjs --bump <skill> <patch|minor|major>
 //   node scripts/catalog.mjs --labels   print `gh label create` commands for every skill
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { listSkills } from './lib/skills.mjs';
+import { listPlugins, listSkills } from './lib/skills.mjs';
 import {
   renderPluginJson,
   renderMarketplaceJson,
@@ -29,8 +29,8 @@ if (args.includes('--help')) {
 
 if (args[0] === '--bump') {
   const [, name, kind = 'patch'] = args;
-  const file = path.join(root, 'skills', name ?? '', 'SKILL.md');
-  if (!name || !fs.existsSync(file)) {
+  const file = listSkills(root).find((s) => s.name === name)?.file;
+  if (!file) {
     console.error(`✖ no such skill: ${name}`);
     process.exit(1);
   }
@@ -39,8 +39,9 @@ if (args[0] === '--bump') {
   args.shift(); // fall through to regenerate
 }
 
+const plugins = listPlugins(root);
 const skills = listSkills(root);
-const ctx = { version: pkg.version, skills, repo };
+const ctx = { plugins, skills, repo };
 
 if (args[0] === '--labels') {
   const lines = [
@@ -57,9 +58,9 @@ if (args[0] === '--labels') {
 
 const readmePath = path.join(root, 'README.md');
 const targets = [
-  ['.claude-plugin/plugin.json', renderPluginJson(ctx)],
+  ...plugins.map((plugin) => [`${plugin.rel}/.claude-plugin/plugin.json`, renderPluginJson({ plugin, skills: listSkills(root, plugin.name), repo })]),
   ['.claude-plugin/marketplace.json', renderMarketplaceJson(ctx)],
-  ['README.md', replaceBetweenMarkers(fs.readFileSync(readmePath, 'utf8'), '<!-- skills:start -->', '<!-- skills:end -->', renderReadmeTable(skills))],
+  ['README.md', replaceBetweenMarkers(fs.readFileSync(readmePath, 'utf8'), '<!-- skills:start -->', '<!-- skills:end -->', renderReadmeTable(ctx))],
   ['docs/index.html', renderIndexHtml(ctx)],
 ];
 
