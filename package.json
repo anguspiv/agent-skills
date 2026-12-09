@@ -1,8 +1,7 @@
 {
   "name": "@anguspiv/agent-skills",
-  "version": "0.1.0",
   "private": true,
-  "description": "Versioned agent skills for AI-assisted development, installable via the Claude Code plugin marketplace and skills.sh.",
+  "description": "Tooling for the agent-skills marketplace. Each plugin under plugins/ carries its own version.",
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -14,7 +13,8 @@
     "catalog:check": "node scripts/catalog.mjs --check",
     "package": "node scripts/package.mjs",
     "new": "node scripts/new.mjs",
-    "check": "npm test && npm run validate && npm run catalog:check"
+    "check": "npm test && npm run validate && npm run catalog:check",
+    "discovery:check": "node scripts/check-discovery.mjs"
   },
   "repository": "github:anguspiv/agent-skills",
   "license": "MIT",

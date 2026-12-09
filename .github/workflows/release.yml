@@ -12,8 +12,9 @@ jobs:
   release-please:
     runs-on: ubuntu-latest
     outputs:
-      release_created: ${{ steps.rp.outputs.release_created }}
-      tag_name: ${{ steps.rp.outputs.tag_name }}
+      releases_created: ${{ steps.rp.outputs.releases_created }}
+      # JSON array of released package paths, e.g. ["plugins/busybar"]
+      paths_released: ${{ steps.rp.outputs.paths_released }}
     steps:
       - uses: googleapis/release-please-action@v4
         id: rp
@@ -26,17 +27,25 @@ jobs:
 
   assets:
     needs: release-please
-    if: needs.release-please.outputs.release_created == 'true'
+    if: needs.release-please.outputs.releases_created == 'true'
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        path: ${{ fromJSON(needs.release-please.outputs.paths_released) }}
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ needs.release-please.outputs.tag_name }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm run package
-      - name: Upload assets to the release
+      - name: Package and upload the released plugin
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release upload "${{ needs.release-please.outputs.tag_name }}" dist/* --clobber
+          PLUGIN_PATH: ${{ matrix.path }}
+        run: |
+          plugin=$(basename "$PLUGIN_PATH")
+          version=$(node -p "require('./$PLUGIN_PATH/package.json').version")
+          tag="$plugin-v$version"
+          git fetch --depth=1 origin "refs/tags/$tag:refs/tags/$tag"
+          git checkout --quiet "$tag"
+          npm run package -- "$plugin"
+          gh release upload "$tag" dist/* --clobber

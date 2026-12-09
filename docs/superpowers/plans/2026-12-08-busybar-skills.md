@@ -340,6 +340,10 @@ Open, each with a default:
 
 ### Stage 0: restructure the repo (one PR, no skill content changes)
 
+Merge after the open release PR (release 0.2.0). Its unreleased commits
+touched `skills/`; once release-please watches `plugins/anguspiv-skills/`
+instead, it would leave them out of the changelog.
+
 Commit scope `refactor` or `ci`, so no skill version bumps.
 
 - **0.1 Discovery spike.** On a throwaway branch, `git mv skills
@@ -349,6 +353,16 @@ Commit scope `refactor` or `ci`, so no skill version bumps.
   `claude plugin marketplace add`. Pass: all three skills
   are listed by both. If `npx skills` misses them, retry with the skill paths
   listed in `plugin.json`. Record the result in this plan before 0.2.
+
+  **Result (2026-12-09): pass.** Against a local copy in the new layout,
+  `npx skills add <path> --list` (skills CLI current on that date) found all
+  three skills, and four once a placeholder `busybar` plugin was added *with*
+  a marketplace entry. Without the entry it found only three: the installer
+  discovers plugins through `.claude-plugin/marketplace.json`, not by
+  scanning `plugins/`. So the generated marketplace must list every plugin,
+  and CI now checks discovery. `claude plugin validate --strict` passed for the
+  marketplace and the moved plugin; the placeholder failed only on a missing
+  `author`, which the generator adds.
 - **0.2 Scripts.** Change `scripts/lib/skills.mjs` to list plugins
   (`plugins/*/.claude-plugin/plugin.json`, or the folder name until it is
   generated) and skills per plugin. Then update the callers: `catalog.mjs` (one

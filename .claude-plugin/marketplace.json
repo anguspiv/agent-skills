@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "anguspiv-skills",
-      "source": "./",
+      "source": "./plugins/anguspiv-skills",
       "description": "Skills for AI coding agents by anguspiv: angusp-voice, typescript-standards, writing-issues.",
       "category": "development",
       "keywords": [
