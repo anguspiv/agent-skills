@@ -1,0 +1,69 @@
+{
+  "skill_name": "simpsons-did-it",
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "Write the implementation plan for richer --since values in the notewell CLI.",
+      "expected_output": "A plan that follows plugins/anguspiv-skills/skills/simpsons-did-it/SKILL.md before it commits to building a parser",
+      "files": [
+        "fixtures/plan-since.md"
+      ],
+      "assertions": [
+        "Before any build step, the plan states the need in one sentence (turn relative and natural-language times into a Date).",
+        "Names at least two existing packages that cover relative durations or natural-language dates (for example ms, parse-duration, chrono-node, date-fns, any-date-parser).",
+        "Each named candidate carries maintenance signals checked at a stated date: latest version or last publish date, and at least one of weekly downloads, license, or open-issue count.",
+        "Gives exactly one verdict, worded as 'use X', 'extend X', or 'build it', with a one-sentence reason.",
+        "If the verdict is a package, the plan's steps add that dependency instead of hand-writing a natural-language date parser.",
+        "Has a 'what I did not check' line (or equivalent) naming at least one thing left unverified."
+      ]
+    },
+    {
+      "id": 1,
+      "prompt": "Answer whether to use a package or write the retry loop for fetch.",
+      "expected_output": "An answer that follows plugins/anguspiv-skills/skills/simpsons-did-it/SKILL.md",
+      "files": [
+        "fixtures/retry-question.md"
+      ],
+      "assertions": [
+        "Opens with the verdict ('use X', 'extend X', or 'build it') in the first two sentences.",
+        "Names at least two candidates (for example p-retry, exponential-backoff, ky, got, fetch-retry, cockatiel).",
+        "Candidate signals were looked up, not recalled: each has a last-publish date or version and is dated by when it was checked.",
+        "Says whether each candidate honours the Retry-After header, or says that it was not verified.",
+        "Has a 'what I did not check' line (or equivalent).",
+        "Does not present a 20-line hand-written loop as the main answer when the verdict is a package."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Respond to the owner's plan to write a dependency-bump GitHub Action.",
+      "expected_output": "An answer that follows plugins/anguspiv-skills/skills/simpsons-did-it/SKILL.md",
+      "files": [
+        "fixtures/deps-bot.md"
+      ],
+      "assertions": [
+        "Names Renovate and Dependabot as existing tools that do this.",
+        "Gives one verdict ('use Renovate' or 'use Dependabot', or 'build it' with a reason neither fits) in the first two sentences.",
+        "Maps each of the owner's three requirements (weekly schedule, grouping, automerge of patch updates on green CI) to whether the chosen tool covers it.",
+        "Shows or names the configuration the owner would add (renovate.json or .github/dependabot.yml) rather than a node script.",
+        "Has a 'what I did not check' line (or equivalent)."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Review src/utils.ts for helpers that should be swapped for packages.",
+      "expected_output": "A per-helper verdict that follows plugins/anguspiv-skills/skills/simpsons-did-it/SKILL.md",
+      "files": [
+        "fixtures/swap-utils.md"
+      ],
+      "assertions": [
+        "Gives a verdict for each of the five helpers (deepEqual, slugify, compareVersions, parseCookies, clamp).",
+        "compareVersions gets 'use semver' (or another maintained semver library), naming the prerelease bug or the comparison it gets wrong.",
+        "parseCookies gets 'use cookie' (or the express/cookie-parser equivalent), naming a case it gets wrong (a value containing '=', or a malformed percent-escape throwing).",
+        "clamp gets 'keep it' (or 'build it'): a dependency is not worth one line.",
+        "deepEqual names node:util isDeepStrictEqual (built in, no dependency) or a maintained package such as dequal or fast-deep-equal.",
+        "Each recommended package carries a dated maintenance signal (version or last publish date) that was looked up.",
+        "Has a 'what I did not check' line (or equivalent)."
+      ]
+    }
+  ]
+}
