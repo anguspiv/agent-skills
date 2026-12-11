@@ -1,0 +1,25 @@
+curl -s https://registry.npmjs.org/p-retry | jq -r '."dist-tags".latest as $v | [$v, .time[$v], .license, (.versions[$v].deprecated // "not deprecated")] | @tsv'
+curl -s https://api.npmjs.org/downloads/point/last-week/p-retry
+curl -s https://registry.npmjs.org/fetch-retry | jq -r '."dist-tags".latest as $v | [$v, .time[$v], .license, (.versions[$v].deprecated // "not deprecated")] | @tsv'
+curl -s https://api.npmjs.org/downloads/point/last-week/fetch-retry
+curl -s https://registry.npmjs.org/ky | jq -r '."dist-tags".latest as $v | [$v, .time[$v], .license, (.versions[$v].deprecated // "not deprecated")] | @tsv'
+curl -s https://api.npmjs.org/downloads/point/last-week/ky
+curl -s https://registry.npmjs.org/exponential-backoff | jq -r '."dist-tags".latest as $v | [$v, .time[$v], .license, (.versions[$v].deprecated // "not deprecated")] | @tsv'
+curl -s https://api.npmjs.org/downloads/point/last-week/exponential-backoff
+curl -s https://registry.npmjs.org/async-retry | jq -r '."dist-tags".latest as $v | [$v, .time[$v], .license, (.versions[$v].deprecated // "not deprecated")] | @tsv'
+curl -s https://api.npmjs.org/downloads/point/last-week/async-retry
+gh api repos/sindresorhus/p-retry --jq '[.archived, .pushed_at, .license.spdx_id] | @tsv'
+gh api -X GET search/issues -f q='repo:sindresorhus/p-retry is:issue is:open' --jq .total_count
+gh api repos/jonbern/fetch-retry --jq '[.archived, .pushed_at, .license.spdx_id] | @tsv'
+gh api -X GET search/issues -f q='repo:jonbern/fetch-retry is:issue is:open' --jq .total_count
+gh api repos/sindresorhus/ky --jq '[.archived, .pushed_at, .license.spdx_id] | @tsv'
+gh api -X GET search/issues -f q='repo:sindresorhus/ky is:issue is:open' --jq .total_count
+gh api repos/coveooss/exponential-backoff --jq '[.archived, .pushed_at, .license.spdx_id] | @tsv'
+gh api -X GET search/issues -f q='repo:coveooss/exponential-backoff is:issue is:open' --jq .total_count
+gh api repos/vercel/async-retry --jq '[.archived, .pushed_at, .license.spdx_id] | @tsv'
+gh api -X GET search/issues -f q='repo:vercel/async-retry is:issue is:open' --jq .total_count
+curl -s https://registry.npmjs.org/ky | jq -r '."dist-tags".latest as $v | .versions[$v] | [.engines.node, (.dependencies//{}|keys|join(","))]|@tsv'
+curl -s https://registry.npmjs.org/p-retry | jq -r '."dist-tags".latest as $v | .versions[$v] | [.engines.node, (.dependencies//{}|keys|join(","))]|@tsv'
+npm pack ky@2.3.0 --silent && tar xzf ky-2.3.0.tgz && grep -n -i -E "afterStatusCodes|retry-after|maxRetryAfter|statusCodes|backoffLimit|jitter|methods" package/readme.md
+sed -n 255,280p package/readme.md
+jq '{type, exports: (.exports|keys? // .exports), dependencies}' package/package.json

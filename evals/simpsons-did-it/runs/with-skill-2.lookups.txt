@@ -1,0 +1,14 @@
+curl -s https://registry.npmjs.org/renovate | jq -r '."dist-tags".latest as $v | [$v, .time[$v], .license, (.versions[$v].deprecated // "not deprecated")] | @tsv'
+curl -s https://api.npmjs.org/downloads/point/last-week/renovate
+gh api repos/renovatebot/renovate --jq '[.archived, .pushed_at, .license.spdx_id] | @tsv'
+gh api -X GET search/issues -f q='repo:renovatebot/renovate is:issue is:open' --jq .total_count
+gh api repos/dependabot/dependabot-core --jq '[.archived, .pushed_at, .license.spdx_id] | @tsv'
+gh api -X GET search/issues -f q='repo:dependabot/dependabot-core is:issue is:open' --jq .total_count
+gh api repos/dependabot/dependabot-core/releases/latest --jq '[.tag_name,.published_at]|@tsv'
+gh api repos/dependabot/fetch-metadata/releases/latest --jq '[.tag_name,.published_at]|@tsv'
+gh api repos/dependabot/fetch-metadata --jq '[.archived, .pushed_at, .license.spdx_id] | @tsv'
+gh api repos/renovatebot/github-action/releases/latest --jq '[.tag_name,.published_at]|@tsv'
+https://docs.renovatebot.com/configuration-options/
+https://docs.renovatebot.com/presets-schedule/
+https://raw.githubusercontent.com/renovatebot/renovate/main/lib/config/presets/internal/schedule.preset.ts
+https://raw.githubusercontent.com/renovatebot/renovate/main/lib/config/options/index.ts

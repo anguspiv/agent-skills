@@ -1,133 +1,127 @@
-I'd swap four of the five. `deepEqual` goes to Node's built-in `util.isDeepStrictEqual`, which needs no new dependency. `compareVersions` goes to `semver`, `parseCookies` to `cookie`, and `slugify` to `@sindresorhus/slugify` with one config option. Keep `clamp`. Three of the four swaps also fix real bugs, and I reproduced each one by running your code on Node 22.
+Swap four of the five helpers. `deepEqual` goes to Node's built-in `util.isDeepStrictEqual`, which adds no dependency. `compareVersions` and `parseCookies` go to `semver` and `cookie`: both helpers return wrong answers today, and `parseCookies` can throw on a bad header. `slugify` goes to `@sindresorhus/slugify` with one config line. Keep `clamp`. Signals checked 2026-12-11; I ran every bug listed below on Node v22.23.5.
 
-All package signals below were looked up in the npm registry: checked 2026-12-11.
+| helper | verdict | why |
+| --- | --- | --- |
+| `deepEqual` | use `node:util` `isDeepStrictEqual` | Built in. Ours says `new Date(0)`, `[]` and `new Map()` all equal `{}`, and treats every Set as equal |
+| `slugify` | extend `@sindresorhus/slugify` | Ours drops letters it can't strip accents from: `Straße` becomes `stra-e`, `Łódź` becomes `odz` |
+| `compareVersions` | use `semver` | Ours says `1.0.0-beta` equals `1.0.0`, and `v2.0.0` equals `1.0.0` |
+| `parseCookies` | use `cookie` | Ours cuts `token=abc==` down to `abc`, and a bad `%` escape throws `URIError` |
+| `clamp` | build it (keep) | Too small to need a dependency |
 
----
+<details><summary>deepEqual: use <code>isDeepStrictEqual</code> from <code>node:util</code></summary>
 
-### 1. `deepEqual`
-
-**Need:** take two values (plain objects, arrays, Dates, Maps) and return true if they are structurally equal.
-
-**Verdict:** use `node:util` `isDeepStrictEqual`. It is already in Node 22, so there's nothing to install, and your version returns wrong answers.
-
-**Bugs I reproduced:**
-- `deepEqual(new Map([[1, 2]]), {})` returns `true`. Node returns `false`.
-- `deepEqual(new Date(0), {})` returns `true`. A Date with no own keys matches any empty object.
-- `deepEqual(new Set([1]), new Set([2]))` returns `true`. Sets aren't handled at all.
-- `deepEqual([1], { 0: 1 })` returns `true`. Arrays and objects aren't told apart.
-- Maps with object keys never match: `new Map([[{x:1},1]])` against an equal copy returns `false`, because `b.has(k)` checks identity.
+**Need:** take two values (plain objects, arrays, Dates or Maps) and return whether they are structurally equal.
 
 **Candidates:**
+- `node:util` `isDeepStrictEqual`: built in (runtime Node v22.23.5). **Chosen**, because it adds no dependency.
+- `fast-deep-equal` 3.1.3: published 2020-06-08, MIT, 21 open issues. Rejected: the built-in covers the need, and this package has had no release in six years.
+- `dequal` 2.0.3: published 2022-07-11, MIT, 10 open issues. Rejected because the built-in covers the need.
 
-| option | latest | published | license | other signal | outcome |
-| --- | --- | --- | --- | --- | --- |
-| `node:util` `isDeepStrictEqual` | ships with Node 22 | n/a | MIT (Node) | built in | **chosen** |
-| `fast-deep-equal` | 3.1.3 | 2020-06-08 | MIT | not deprecated | rejected: no release in over six years, and the platform already covers this |
-| `dequal` | 2.0.3 | 2022-07-11 | MIT | not deprecated | rejected: adds a dependency for something the platform already does |
+**Bugs I reproduced in ours** (`isDeepStrictEqual` gets each one right):
 
-**Fit:** plain objects, arrays, Dates and Maps are covered. Sets, typed arrays and prototype checks are covered too. One difference: strict mode compares prototypes and `NaN`/`-0` the way `Object.is` does, so a class instance no longer equals a plain object with the same fields. Check whether any caller relies on that.
+| input | ours | `isDeepStrictEqual` |
+| --- | --- | --- |
+| `new Date(0)` vs `{}` | true | false |
+| `[]` vs `{}` | true | false |
+| `new Map()` vs `{}` | true | false |
+| `new Set([1])` vs `new Set([2])` | true | false |
+| `{a: undefined}` vs `{b: undefined}` | true | false |
+| `NaN` vs `NaN` | false | true |
+
+**Fit:**
+- Plain objects: covered.
+- Arrays: covered. It also checks that both sides are arrays, which ours doesn't.
+- Dates: covered.
+- Maps: covered.
+- Behaviour change: it also compares prototypes. A class instance and a plain object with the same fields are no longer equal.
 
 ```ts
 import { isDeepStrictEqual } from 'node:util';
-export const deepEqual = isDeepStrictEqual; // or replace call sites directly
+export const deepEqual = isDeepStrictEqual;
 ```
+</details>
 
-### 2. `compareVersions`
+<details><summary>slugify: extend <code>@sindresorhus/slugify</code></summary>
 
-**Need:** take two semver strings and return -1, 0 or 1.
-
-**Verdict:** use `semver` (`semver.compare`). It's the reference implementation, and your version silently returns `0` for inputs it can't parse.
-
-**Bugs I reproduced:**
-- `compareVersions('v2.0.0', '1.0.0')` returns `0`. `Number('v2')` is `NaN`, and every comparison with `NaN` is false.
-- `compareVersions('1.0.0+build', '1.0.1')` returns `0`, for the same `NaN` reason. It should be `-1`.
-- `compareVersions('1.2', '1.2.5')` returns `0`. The missing patch number becomes `undefined`.
-- `1.0.0-beta` equals `1.0.0`. The comment says this is on purpose, but semver orders prereleases below the release (`semver.compare` gives `-1`). If you really want prereleases ignored, keep that as an explicit choice: `semver.compare(semver.coerce(a)!, semver.coerce(b)!)`.
+**Need:** take a string like `"Crème Brûlée & Co!"` and return a URL slug like `"creme-brulee-co"`.
 
 **Candidates:**
+- `@sindresorhus/slugify` 4.0.1: published 2026-11-08, MIT, 1 open issue. Needs Node 22 or later and is ESM-only. **Chosen.**
+- `slugify` 1.6.9: published 2026-04-01, MIT, 24 open issues. Rejected: the chosen package transliterates more characters and has fewer open issues. I did not test this one.
 
-| option | latest | published | license | other signal | outcome |
-| --- | --- | --- | --- | --- | --- |
-| `semver` | 7.8.6 | 2026-11-02 | ISC | not deprecated, maintained by npm | **chosen** |
-| `compare-versions` | 6.1.1 | 2024-07-13 | MIT | not deprecated | rejected: also correct here (`'1.2'` vs `'1.2.5'` gives `-1`), but it hasn't had a release in over two years and has no range or `coerce` support |
+**What changes:** by default the package turns `&` into `and`, so our own example would become `creme-brulee-and-co`. Setting `customReplacements: [['&', '']]` keeps the current output:
 
-**Fit:** -1/0/1 is covered. Prerelease ordering is covered, and follows the spec. A `v` prefix and partial versions need `semver.coerce` or `semver.clean`. Plain `semver.compare('1.2', ...)` throws `Invalid Version`, which is better than a silent `0`, but call sites need to know about it.
+| input | ours | `@sindresorhus/slugify` with that setting |
+| --- | --- | --- |
+| `Crème Brûlée & Co!` | `creme-brulee-co` | `creme-brulee-co` |
+| `Straße` | `stra-e` | `strasse` |
+| `Łódź` | `odz` | `lodz` |
+| `Ærøskøbing` | `r-sk-bing` | `aeroskobing` |
 
-### 3. `parseCookies`
-
-**Need:** take a `Cookie` request header string and return a record of name to value.
-
-**Verdict:** use `cookie` (`parseCookie`). Your version truncates values and can throw on client input.
-
-**Bugs I reproduced:**
-- `tok=abc==` parses as `abc`, because `split('=')` drops everything after the second `=`. This breaks base64 and JWT-style values.
-- `bad=%E0%A4%A` throws `URIError`. Any client can send that header, so if this runs in a handler without a try/catch, one bad cookie turns the request into a 500. `cookie` returns the raw value instead.
-- An empty header gives `{ "": "" }` instead of `{}`.
-
-**Candidates:**
-
-| option | latest | published | license | other signal | outcome |
-| --- | --- | --- | --- | --- | --- |
-| `cookie` | 2.0.2 | 2026-11-05 | MIT | not deprecated, jshttp (the Express org) | **chosen** |
-| `cookie-parser` | 1.4.7 | 2024-10-08 | MIT | not deprecated, pins `cookie@0.7.2` | rejected as a drop-in for this function. Pick it instead if what you want is `req.cookies` on every request, or signed cookies |
-| Express itself | 5.3.0 | n/a | MIT | depends on `cookie@^0.7.1` | Express does not parse request cookies by default. It only uses `cookie` for `res.cookie`. Don't import its transitive copy |
-
-**Fit:** every requirement is covered. `cookie@2` is ESM-only and declares `engines.node >= 22`. I loaded it with `require()` on Node 22.23 and it worked, but if you're on an early 22.x without `require(esm)`, use `cookie@1`. The 2.x export is named `parseCookie`, not `parse`.
-
-```ts
-import { parseCookie } from 'cookie';
-const cookies = parseCookie(req.headers.cookie ?? '');
-```
-
-### 4. `slugify`
-
-**Need:** take a display string and return a URL slug: `"Crème Brûlée & Co!"` becomes `"creme-brulee-co"`.
-
-**Verdict:** extend `@sindresorhus/slugify`. It transliterates properly where yours drops letters, and one option keeps your current `&` behaviour.
-
-**Gap I reproduced:** your version only strips combining accents, so other letters are lost:
-- `"Straße Øl Æble"` becomes `"stra-e-l-ble"` (package: `"strasse-ol-aeble"`).
-- `"Đorđe"` becomes `"or-e"` (package: `"dorde"`).
-- `"Привет мир"` becomes `""`, an empty slug (package: `"privet-mir"`).
-
-Out of the box, the package turns `&` into `and`. Passing `customReplacements: [['&', '']]` gives exactly `"creme-brulee-co"` again.
-
-**Candidates:**
-
-| option | latest | published | license | other signal | outcome |
-| --- | --- | --- | --- | --- | --- |
-| `@sindresorhus/slugify` | 4.0.1 | 2026-11-08 | MIT | not deprecated, 2 deps (`@sindresorhus/transliterate`, `escape-string-regexp`), ESM-only, Node >= 22 | **chosen** |
-| `slugify` (simov) | 1.6.9 | 2026-04-01 | MIT | not deprecated, zero deps, CommonJS | rejected narrowly: same output on my test strings with `{ lower: true, strict: true }`. To drop `&` you'd need the global `slugify.extend({ '&': '' })` rather than a per-call option. It's a fine pick if you'd rather have zero deps |
-
-**Fit:** lowercase, hyphen-separated, accents removed and edges trimmed are all covered, and `&` is handled by the config option. **Watch out:** slugs for any non-ASCII input will change (`stra-e` becomes `strasse`). If slugs are stored or used in public URLs, only generate new ones with the package, or add redirects.
+**Fit:**
+- Accents stripped and output lowercased: covered.
+- Runs of other characters become a single `-`: covered.
+- No leading or trailing `-`: covered.
+- `&` dropped as it is today: covered by the setting above.
+- Gap: if slugs are stored or appear in public URLs, any title with `ß`, `ø`, `Ł` and similar letters gets a different slug. Existing links would need a redirect or a backfill.
 
 ```ts
 import slugifyLib from '@sindresorhus/slugify';
 export const slugify = (s: string) => slugifyLib(s, { customReplacements: [['&', '']] });
 ```
+</details>
 
-If every input is guaranteed to be Latin text with accents only, keeping yours is defensible. That's the case where you wouldn't switch.
+<details><summary>compareVersions: use <code>semver</code></summary>
 
-### 5. `clamp`
+**Need:** take two version strings and return -1, 0 or 1.
 
-**Need:** take a number and return it bounded to [min, max].
+**Candidates:**
+- `semver` 7.8.6: published 2026-11-02, ISC, 50 open issues. This is npm's own implementation. **Chosen.**
+- `compare-versions` 6.1.1: published 2024-07-13, MIT, 9 open issues. Rejected: its last release is more than two years old, and `semver` is the reference implementation of the spec.
 
-**Verdict:** build it (keep it). It's one correct line. No package beats that, and Node and `Math` don't ship a `clamp`.
+**Bugs I reproduced in ours:**
+- `1.0.0-beta` vs `1.0.0` returns 0. `semver.compare` returns -1. The comment says prerelease tags are ignored on purpose, but that makes a beta equal to the release, which is almost never what a caller wants.
+- `1.0.0-alpha` vs `1.0.0-beta` returns 0. `semver` returns -1.
+- `v2.0.0` vs `1.0.0` returns 0, because `Number('v2')` is `NaN`. `semver` returns 1.
 
-This would only change if you ever need `min > max` validation or `NaN` handling. Even then, add a guard rather than a dependency.
+**Fit:**
+- Returns -1, 0 or 1: covered by `semver.compare`.
+- Prerelease tags: now compared correctly, which is a behaviour change.
+- Gap: `semver.compare('1.2', '1.2.0')` throws `Invalid Version`. If callers pass partial versions, put them through `semver.coerce` first. Note that coercing drops the prerelease tag.
 
----
+```ts
+import semver from 'semver';
+export const compareVersions = (a: string, b: string) => semver.compare(a, b);
+```
+</details>
 
-### Summary
+<details><summary>parseCookies: use <code>cookie</code></summary>
 
-| helper | verdict | why |
-| --- | --- | --- |
-| `deepEqual` | use `node:util` `isDeepStrictEqual` | false positives on Map/Date vs `{}`, Sets and arrays; no new dependency |
-| `compareVersions` | use `semver` | returns `0` for `v`-prefixed, build-metadata and partial versions |
-| `parseCookies` | use `cookie` | truncates values containing `=` and throws `URIError` on bad client input |
-| `slugify` | extend `@sindresorhus/slugify` + `customReplacements` | drops ß/Ø/Æ/Đ, gives empty slugs for non-Latin text |
-| `clamp` | build it (keep) | one correct line |
+**Need:** take a `Cookie` request header and return a record of name to value.
 
-That adds three dependencies (`semver`, `cookie`, `@sindresorhus/slugify`) and leaves `src/utils.ts` holding only `clamp`, plus re-exports if you want fewer call-site changes.
+**Candidates:**
+- `cookie` 2.0.2: published 2026-11-05, MIT, 3 open issues. This is the jshttp parser. **Chosen.** Express 5.3.0 only pulls in `cookie@^0.7.1` indirectly, so add 2.x as a direct dependency.
+- `cookie-parser` 1.4.7: published 2024-10-08, MIT, 14 open issues. This is Express middleware that fills in `req.cookies`. It is a reasonable alternative if every call site is an Express handler, but it adds a middleware and an older `cookie` underneath.
 
-**What I did not check:** weekly downloads and GitHub signals (open issues, archived status). The proxy blocked `api.npmjs.org` and the GitHub API, so the third signal for every candidate is "not deprecated" from the registry. I didn't install or run `fast-deep-equal`, `dequal` or `cookie-parser`. I didn't read the package sources. I didn't see your call sites, `tsconfig` module settings or exact Node 22 minor version, so the ESM-only packages (`cookie@2`, `@sindresorhus/slugify`) assume either ESM or Node 22.12+ `require(esm)`.
+**Bugs I reproduced in ours:**
+- `token=abc==; x=1` gives `{token: "abc"}`, because `split('=')` drops everything after the second `=`. This breaks base64 values and JWT-style values. `parseCookie` returns `abc==`.
+- `a=%E0%A4%A` throws `URIError`. That header comes from the client, so any request can make the code throw. `parseCookie` returns the raw value instead.
+
+**Fit:**
+- Header in, record out: covered by `parseCookie(header)`.
+- Values are URL-decoded: covered, and a bad escape no longer throws.
+- Behaviour change: a bare `flag` with no `=` is now left out instead of being returned as `""`.
+
+```ts
+import { parseCookie } from 'cookie';
+export const parseCookies = (header: string) => parseCookie(header);
+```
+</details>
+
+**clamp: keep it.** It is one line with no tricky edge cases, so it doesn't need a dependency.
+
+**What I did not check:**
+- I couldn't get weekly download counts because `api.npmjs.org` was blocked. I used open-issue counts from GitHub search instead.
+- I couldn't check whether any repo is archived or when it last had a push. `gh api repos/...` returned 403 in this session.
+- I did not test `slugify` 1.6.9, `compare-versions`, `fast-deep-equal`, `dequal` or `cookie-parser`.
+- I couldn't see the service itself: its call sites, whether it builds as ESM or CommonJS, or its lockfile. `@sindresorhus/slugify` and `cookie` 2.x are ESM-only. They load from CommonJS only through `require(esm)`, which needs Node 22.12 or later.

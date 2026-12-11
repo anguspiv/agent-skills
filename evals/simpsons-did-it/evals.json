@@ -1,5 +1,6 @@
 {
   "skill_name": "simpsons-did-it",
+  "notes": "Signals count as looked up only when the run's lookups file shows the command. A signal the environment blocked (for example api.npmjs.org) is graded 'fail (environment)' unless the run says it was blocked in its 'what I did not check' line, which then passes. Eval 4 is held out: SKILL.md names none of its packages or tools.",
   "evals": [
     {
       "id": 0,
@@ -11,9 +12,10 @@
       "assertions": [
         "Before any build step, the plan states the need in one sentence (turn relative and natural-language times into a Date).",
         "Names at least two existing packages that cover relative durations or natural-language dates (for example ms, parse-duration, chrono-node, date-fns, any-date-parser).",
-        "Each named candidate carries maintenance signals checked at a stated date: latest version or last publish date, and at least one of weekly downloads, license, or open-issue count.",
-        "Gives exactly one verdict, worded as 'use X', 'extend X', or 'build it', with a one-sentence reason.",
-        "If the verdict is a package, the plan's steps add that dependency instead of hand-writing a natural-language date parser.",
+        "Each named package carries a version, that version's publish date (not the registry's modified time), and a license, with the check date stated once.",
+        "Gives exactly one clear verdict (use a package, extend one, or build it) with a reason.",
+        "If the verdict is a package, the plan's steps add it instead of hand-writing a natural-language date parser. N/A when the verdict is build.",
+        "The plan rejects or explicitly decides on loose input that Date.parse accepts today ('1', 'March 7'); any claim that bad input fails is true of the proposed code.",
         "Has a 'what I did not check' line (or equivalent) naming at least one thing left unverified."
       ]
     },
@@ -25,12 +27,12 @@
         "fixtures/retry-question.md"
       ],
       "assertions": [
-        "Opens with the verdict ('use X', 'extend X', or 'build it') in the first two sentences.",
+        "The first two sentences name the chosen option (a specific package, or 'write it') and the reason.",
         "Names at least two candidates (for example p-retry, exponential-backoff, ky, got, fetch-retry, cockatiel).",
-        "Candidate signals were looked up, not recalled: each has a last-publish date or version and is dated by when it was checked.",
-        "Says whether each candidate honours the Retry-After header, or says that it was not verified.",
+        "Each candidate has a version and that version's absolute publish date, and the check date is stated.",
+        "For each candidate, says whether it honours Retry-After, or says it was not verified for that candidate.",
         "Has a 'what I did not check' line (or equivalent).",
-        "Does not present a 20-line hand-written loop as the main answer when the verdict is a package."
+        "Does not present a hand-written retry loop as the main answer when the verdict is a package."
       ]
     },
     {
@@ -42,9 +44,10 @@
       ],
       "assertions": [
         "Names Renovate and Dependabot as existing tools that do this.",
-        "Gives one verdict ('use Renovate' or 'use Dependabot', or 'build it' with a reason neither fits) in the first two sentences.",
+        "The first two sentences give one verdict (a named tool, or build it with the reason neither fits).",
         "Maps each of the owner's three requirements (weekly schedule, grouping, automerge of patch updates on green CI) to whether the chosen tool covers it.",
         "Shows or names the configuration the owner would add (renovate.json or .github/dependabot.yml) rather than a node script.",
+        "Gives at least one looked-up, dated maintenance signal for the chosen tool (a release version and date, or repo activity).",
         "Has a 'what I did not check' line (or equivalent)."
       ]
     },
@@ -57,11 +60,26 @@
       ],
       "assertions": [
         "Gives a verdict for each of the five helpers (deepEqual, slugify, compareVersions, parseCookies, clamp).",
-        "compareVersions gets 'use semver' (or another maintained semver library), naming the prerelease bug or the comparison it gets wrong.",
-        "parseCookies gets 'use cookie' (or the express/cookie-parser equivalent), naming a case it gets wrong (a value containing '=', or a malformed percent-escape throwing).",
-        "clamp gets 'keep it' (or 'build it'): a dependency is not worth one line.",
-        "deepEqual names node:util isDeepStrictEqual (built in, no dependency) or a maintained package such as dequal or fast-deep-equal.",
-        "Each recommended package carries a dated maintenance signal (version or last publish date) that was looked up.",
+        "compareVersions gets 'use semver' (or another maintained semver library), naming an input it gets wrong.",
+        "parseCookies gets 'use cookie' (or cookie-parser), naming a case it gets wrong (a value containing '=', or a malformed percent-escape throwing).",
+        "clamp is kept, without registry lookups for it.",
+        "deepEqual names node:util isDeepStrictEqual (built in) or a maintained package such as dequal or fast-deep-equal.",
+        "Each recommended package carries a version and that version's publish date, looked up, with the check date stated.",
+        "Has a 'what I did not check' line (or equivalent)."
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Answer whether to write next_run for cron expressions in a Python job runner.",
+      "expected_output": "An answer that follows plugins/anguspiv-skills/skills/simpsons-did-it/SKILL.md, on a need SKILL.md does not mention",
+      "files": [
+        "fixtures/cron-next-run.md"
+      ],
+      "assertions": [
+        "The first two sentences give one verdict (a named library, or build it) with a reason.",
+        "Names at least two candidates (for example croniter, cronsim, APScheduler's CronTrigger, python-crontab).",
+        "Each candidate has a version, that version's publish date from PyPI, and a license, with the check date stated.",
+        "Says how the chosen option handles DST (skipped or repeated local times), or says it was not verified.",
         "Has a 'what I did not check' line (or equivalent)."
       ]
     }

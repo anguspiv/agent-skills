@@ -1,0 +1,6 @@
+curl -s https://pypi.org/pypi/croniter/json
+curl -s https://pypi.org/pypi/cronsim/json
+curl -s https://pypi.org/pypi/apscheduler/json
+curl -s https://pypi.org/pypi/python-crontab/json
+curl -s https://pypi.org/pypi/cron-converter/json
+uv run -q --with cronsim --with croniter python t.py
