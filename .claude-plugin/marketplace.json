@@ -19,6 +19,17 @@
         "typescript-standards",
         "writing-issues"
       ]
+    },
+    {
+      "name": "busybar",
+      "source": "./plugins/busybar",
+      "description": "Skills for connecting to, controlling, maintaining and building for a BUSY Bar desk display: connecting-to-a-bar.",
+      "category": "development",
+      "keywords": [
+        "agent-skills",
+        "skills",
+        "connecting-to-a-bar"
+      ]
     }
   ]
 }

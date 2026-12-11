@@ -140,6 +140,10 @@ Mac mini with the bar on USB. Comes after the repo moves to one folder per
 plugin (`plugins/<plugin>/skills/`), which is Stage 0 of the plan. Full plan:
 [docs/superpowers/plans/2026-12-08-busybar-skills.md](superpowers/plans/2026-12-08-busybar-skills.md).
 
+`connecting-to-a-bar` is drafted: baseline in
+[evals/connecting-to-a-bar/baselines/](../evals/connecting-to-a-bar/baselines/SUMMARY.md),
+with-skill run still to do on the Mac mini.
+
 Triggers: "BUSY Bar", "busybar", "set my bar to busy", "show X on the bar",
 "update the bar", "make a bar app", `10.0.4.20`, `@busy-app/*`, `busylib`.
 
