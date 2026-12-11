@@ -1,0 +1,18 @@
+curl -s https://registry.npmjs.org/chrono-node | jq -r '."dist-tags".latest as $v | [$v, .time[$v], .license, (.versions[$v].deprecated // "not deprecated")] | @tsv'
+curl -s https://registry.npmjs.org/ms | jq -r '."dist-tags".latest as $v | [$v, .time[$v], .license, (.versions[$v].deprecated // "not deprecated")] | @tsv'
+curl -s https://registry.npmjs.org/parse-duration | jq -r '."dist-tags".latest as $v | [$v, .time[$v], .license, (.versions[$v].deprecated // "not deprecated")] | @tsv'
+curl -s https://registry.npmjs.org/date-fns | jq -r '."dist-tags".latest as $v | [$v, .time[$v], .license, (.versions[$v].deprecated // "not deprecated")] | @tsv'
+curl -s https://registry.npmjs.org/sugar-date | jq -r '."dist-tags".latest as $v | [$v, .time[$v], .license, (.versions[$v].deprecated // "not deprecated")] | @tsv'
+curl -s https://registry.npmjs.org/timestring | jq -r '."dist-tags".latest as $v | [$v, .time[$v], .license, (.versions[$v].deprecated // "not deprecated")] | @tsv'
+curl -s https://api.npmjs.org/downloads/point/last-week/chrono-node
+curl -s https://api.npmjs.org/downloads/point/last-week/ms
+curl -s https://api.npmjs.org/downloads/point/last-week/parse-duration
+curl -s https://api.npmjs.org/downloads/point/last-week/date-fns
+curl -s https://api.npmjs.org/downloads/point/last-week/sugar-date
+curl -s https://api.npmjs.org/downloads/point/last-week/timestring
+gh api repos/wanasit/chrono --jq '[.archived, .pushed_at, .license.spdx_id] | @tsv'
+gh api -X GET search/issues -f q='repo:wanasit/chrono is:issue is:open' --jq .total_count
+node --version
+npm i chrono-node@2.10.3 parse-duration@2.1.11
+node t.mjs (chrono.parseDate / parse-duration on 2h, 3d, yesterday, last monday, ISO dates, garbage, monday, 1w)
+node t2.mjs (chrono.parse with forwardDate:false; isCertain('hour'/'day'); partial-match text; package exports and dependencies)
