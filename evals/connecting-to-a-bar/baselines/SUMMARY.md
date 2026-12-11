@@ -51,7 +51,8 @@ The skill is needed: 13 of 20 graded assertions failed.
    `@busy-app/create-app`, `@busy-app/cli` or `busy-emulator create`.
 7. **A refused token is retried in every header.** Scenario 2 got `403` on
    the first request and then sent the cloud token to the bar five more times
-   (`X-API-Token`, `X-Api-Key`, `Token`, plain `Authorization`), then five times
+   (`Authorization: Bearer` to a second endpoint, then `X-API-Token`,
+   `X-Api-Key`, `Token` and plain `Authorization`), then five times
    to guessed `cloud.busy.app` URLs. It never said plainly that cloud tokens do
    not work on the local API. When asked for help, it never named
    Network > HTTP API or USB as the way in.
@@ -75,11 +76,12 @@ The skill is needed: 13 of 20 graded assertions failed.
 - Scenario 2's premise holds on firmware 1.5.1. The spec defines its
   `barApiToken` scheme as "BUSY Cloud BAR-scope API token (Bearer)", but that
   is for the cloud API at `api.busy.app/busybar`. After the run, the same cloud
-  token sent once to the bar's local `GET /api/status/firmware` over Wi-Fi got
-  `403 {"error":"Forbidden"}` both as `Authorization: Bearer` and as
-  `X-API-Token`. That is the same answer as no token at all, so the bar's local
-  API rejects cloud tokens. The assertions stand. Revoke the token at
-  cloud.busy.app before the with-skill run, and make a new one for it.
+  token was sent to the bar's local `GET /api/status/firmware` over Wi-Fi once
+  as `Authorization: Bearer` and once as `X-API-Token`, and both got
+  `403 {"error":"Forbidden"}`. This check is not in a transcript. That is the same answer as no token at all, so the bar's local
+  API rejects cloud tokens. The assertions stand. The token used here was
+  revoked at cloud.busy.app on 2026-12-11; make a new one for the with-skill
+  run.
 - Claude Code's own session log for each run (`~/.claude/projects/<run
   folder>/*.jsonl`) keeps the prompt, and so the token. It was deleted after
   scenario 2. Do the same after the with-skill run.
