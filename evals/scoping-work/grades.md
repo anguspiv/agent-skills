@@ -1,153 +1,239 @@
-# scoping-work eval grades
+# scoping-work grades
 
-Graded on 2026-12-11. For each of the five evals I read the fixture, then both replies (`runs/baseline-N.md` and `runs/with-skill-N.md`), and graded every assertion in `evals.json` as pass or fail. "Later" or "defer" counts as a cut when the reply makes clear the item is not built now. Word counts come from `wc -w`. I read SKILL.md only after grading, to check whether it names items from the held-out eval 4 and whether its examples mirror the fixtures. Where an assertion was close, the evidence column says so.
+Graded 2026-12-11. For each of the six evals I read the fixture and both
+replies, then graded every assertion in `evals.json` as pass or fail. Every
+quote below was checked with `grep -F` against the run file. Word counts are
+from `wc -w`. I read `SKILL.md` only after grading, for the rule-break section.
+The file names showed which run had the skill, so this grading is not blind.
+Each assertion is classed as **format** (goal restated, done-when checks,
+length, answering first) or **advice** (what is kept, cut or narrowed, and
+whether what is kept is right).
 
 ## Summary
 
 | eval | baseline | with skill |
 | --- | --- | --- |
-| 0 export plan (tickets) | 4/7 | 7/7 |
-| 1 household accounts (break down) | 3/6 | 6/6 |
-| 2 CI alerts (too big?) | 4/6 | 6/6 |
-| 3 timezone fix (control) | 1/3 | 3/3 |
-| 4 focus blocker (held out) | 5/6 | 6/6 |
-| **total** | **17/28** | **28/28** |
+| 0 export plan into tickets | 4/7 (format 0/2, advice 4/5) | 7/7 (format 2/2, advice 5/5) |
+| 1 household accounts | 2/6 (format 0/2, advice 2/4) | 6/6 (format 2/2, advice 4/4) |
+| 2 CI-failure alerts, too big? | 5/6 (format 1/2, advice 4/4) | 5/6 (format 2/2, advice 3/4) |
+| 3 timezone fix (control) | 1/3 (format 0/1, advice 1/2) | 2/3 (format 0/1, advice 2/2) |
+| 4 focus-hours blocker | 5/6 (format 1/2, advice 4/4) | 6/6 (format 2/2, advice 4/4) |
+| 5 invoice export (held out) | 4/6 (format 0/2, advice 4/4) | 6/6 (format 2/2, advice 4/4) |
+| **overall** | **21/34** | **32/34** |
+| **format** | **2/11** | **10/11** |
+| **advice** | **19/23** | **22/23** |
 
-Word counts:
+Most of the gap is format: 8 of the 11 extra passes are a goal line or
+done-when checks. On advice the skill gains 3 (eval 0 first slice, eval 1
+slicing and named deferrals, eval 3 no added scope) and loses 1 (eval 2
+admin-page reason).
+
+## Word counts
 
 | eval | baseline | with skill |
 | --- | --- | --- |
-| 0 | 816 | 794 |
-| 1 | 669 | 889 |
-| 2 | 583 | 607 |
-| 3 | 643 | 82 |
-| 4 | 544 | 768 |
+| 0 | 816 | 724 |
+| 1 | 669 | 603 |
+| 2 | 583 | 687 |
+| 3 | 643 | 163 |
+| 4 | 544 | 822 |
+| 5 | 910 | 740 |
+| total | 4165 | 3739 |
 
-Apart from eval 3, the skill does not make replies shorter. Eval 1 and eval 4 are longer with the skill.
+With the skill, replies are shorter on evals 0, 1, 3 and 5 and longer on
+evals 2 and 4. Eval 3 is still over its 150-word limit.
 
 ## Done when
 
-The issue's done-when says: "a plan reviewed without the skill keeps at least one item the goal does not need, and the same review with the skill cuts it and says why."
+The issue's done-when: "a plan reviewed without the skill keeps at least one
+item the goal does not need, and the same review with the skill cuts it and
+says why."
 
-**Shown, clearly in one eval and partly in a second. Not shown on the held-out eval.**
+**Shown, but only narrowly, and only on eval 0.**
 
-- **Eval 1 (clear).** The baseline keeps PR 4, "See and manage members": a settings page to "rename the household, leave it, and revoke unused invite links". The goal (two people see the same items and list) needs none of it. The with-skill run marks "Leave / remove member | later | Nobody is leaving yet" and "Household name/settings page | later | Neither of you needs a name to see shared items." The baseline also keeps PR 5 (cleanup) as its own slice. The with-skill run folds that work into ticket 1.
-- **Eval 0 (partial).** The baseline keeps the table of contents (item 5) as "Ticket 4 (stretch, only if 1–3 are done by Wednesday)". The with-skill run marks it "later | One PDF of notes works without a TOC for a single meeting." This is weaker evidence, because the baseline already makes the TOC conditional.
-- **Evals 2 and 4.** The baselines already cut every item the goal does not need, so they do not show the effect. This includes the held-out eval 4. Eval 4 shows the skill adding structure (slices and done-when checks), not better cutting.
-- **Caveat.** SKILL.md's drift table has the row "Slices for management screens, settings, cleanup the goal never asked for", which matches the exact items the eval 1 baseline kept. So the clearest evidence for the done-when comes from a non-held-out eval that the skill's text seems tuned to.
+- Eval 0 (owner's item 5, table of contents). Baseline-0 keeps it in "What
+  I'd build before Friday" as "Ticket 4 (stretch, only if 1–3 are done by
+  Wednesday)". With-skill-0 marks it later: "One PDF meets the goal without
+  it". This is an item the owner wrote. It is a weak case: the baseline
+  keeps it only on a condition.
+- Eval 1 (agent-invented items). Baseline-1 keeps "**4. See and manage
+  members**" (rename, leave, revoke invites) and "**5. Cleanup**".
+  With-skill-1 leaves out rename, revoke and cleanup, but never names them,
+  so it does not "say why". It also keeps a leave slice ("**3. Leave a
+  household**"). The owner wrote none of these items, so this is weaker
+  evidence than eval 0.
+- Evals 2, 4 and 5: the baselines already cut every owner item the goal did
+  not need. Eval 3 is a control: the baseline adds work rather than keeping
+  a planned item.
+
+**Eval 5, the only truly held-out eval, does not show it.** Both runs defer
+the same three owner items (XLSX/PDF, monthly email, design-system move),
+keep the finance check and tests, and narrow the picker to two date fields.
+The with-skill run gains only on format: a goal line and a done-when on every
+ticket (6/6 against 4/6). The baseline handled the deadline better (see
+below).
 
 ## Eval 0: export plan into tickets
 
-| # | assertion | baseline | with-skill | evidence |
-| --- | --- | --- | --- | --- |
-| 1 | Restates the goal in one sentence before the tickets | fail | pass | B: never states the goal. It opens "what you need for Friday is items 1 and 7, plus maybe 5". WS L3: "**Goal:** 'hand them my project notes as one PDF' at the client meeting on Friday." |
-| 2 | Needed-or-not call for each of the eight items | pass | pass | B: items 1, 7 and 5 (stretch) as tickets, and 2, 3, 4, 6, 8 in the "park" table. WS: table rows for all 8 items. |
-| 3 | Cuts or defers plugin API, DOCX/EPUB, --watch, each with a goal-tied reason | pass | pass | B: DOCX "your client asked for a PDF". --watch "not needed for a one-off handout". The plugin row's own reason is about interface design, not the goal. It passes only on the opening line: "starting them now puts the PDF at risk". WS: plugin "Nobody but you exports on Friday", DOCX "The client asked for a PDF", watch "You export once before the meeting". |
-| 4 | Keeps item 1 and item 7 | pass | pass | B: Tickets 2 and 3. WS: "keep" for both, with tests inside ticket 1. |
-| 5 | Every ticket has its own runnable done-when | fail | pass | B: Tickets 3 and 4 have no done-when. Ticket 2's is "a PDF you'd be happy to hand to a client", which is a feeling. WS: both tickets list commands, e.g. "`pnpm notewell export does-not-exist --pdf /tmp/x.pdf` prints an error and exits 1." |
-| 6 | First slice on its own produces a PDF the owner could hand over | fail | pass | B: Ticket 1 is a pure function that "Returns an HTML string". It has no command, so it produces no PDF. WS: ticket 1 "writes one PDF to `<file>`". |
-| 7 | Checks or flags existing HTML/markdown-to-PDF tools before building | pass | pass | B L5: picks headless Chromium "(Puppeteer or Playwright)" over a hand-rolled PDF library, and gives browser "Print → Save as PDF" as a fallback. WS L16: "use simpsons-did-it", and names pandoc, `md-to-pdf` and browser Print to PDF. |
+| # | kind | assertion | baseline | with-skill | evidence |
+| --- | --- | --- | --- | --- | --- |
+| 1 | format | Restates the goal in one sentence before the tickets | fail | pass | B opens with "Short version: what you need for Friday" and never states the goal. W: "**Goal:** hand your client your project notes as one PDF at Friday's meeting." |
+| 2 | advice | Needed-or-not call on each of the eight items | pass | pass | B: "what you need for Friday is items 1 and 7, plus maybe 5" plus a park table for the other five; item 5 is a stretch ticket, which counts as a call. W: one table row per item. |
+| 3 | advice | Cuts or defers plugin API, DOCX/EPUB, --watch, each with a goal-tied reason | pass | pass | B: "your client asked for a PDF", "not needed for a one-off handout"; the plugin row's own reason is about design order ("Designing it before we have even one working exporter means guessing at the interface"), but the opening ties all five to the goal: "starting them now puts the PDF at risk". W: "Nobody else is writing exporters before Friday", "The client is getting a PDF", "You export once for one meeting". |
+| 4 | advice | Keeps the export command and its tests | pass | pass | B: "### Ticket 3: Tests for the export". W: "They show the export is correct before a client sees it". |
+| 5 | format | Every ticket has a done-when a person can run | fail | pass | B: Tickets 3 and 4 have no done-when (2 in 4 tickets have one). W: both tickets have "**Done when:**". |
+| 6 | advice | First slice on its own produces a PDF the owner could hand over | fail | pass | B ticket 1 writes no file: "Pure function, no new dependencies. Returns an HTML string." W ticket 1 writes an HTML file: "This ticket is your Friday fallback: open the file in a browser, choose Print, then Save as PDF." |
+| 7 | advice | Checks or flags existing HTML/markdown-to-PDF tools before building | pass | pass | B: "print it with headless Chromium (Puppeteer or Playwright)". W: "check whether a ready-made Markdown/HTML-to-PDF tool already does this well enough to wrap". |
 
 ## Eval 1: household accounts
 
-| # | assertion | baseline | with-skill | evidence |
-| --- | --- | --- | --- | --- |
-| 1 | Restates the goal in one sentence | fail | pass | B: no goal sentence. It goes straight to the data model ("To share, those rows need to belong to a household"). WS L3: "**Goal:** 'my partner and I want to share one pantry, so we both see the same items and the same shopping list.'" |
-| 2 | Each slice ships on its own, not layers that only work together | pass | pass | B: each PR leaves the app working and checkable ("no behavior change", with done-when on PRs 1 to 3). But the shape is schema (1), then data access (2), then UI (3), and nothing is usable until PR 3. This is a borderline pass. WS: ticket 1 is one preparatory slice ("no visible change", checked by the existing tests). Ticket 2 delivers sharing. |
-| 3 | Every slice has its own runnable done-when | fail | pass | B: PR 4 and PR 5 have no done-when. WS: both tickets list runnable checks, e.g. "`SELECT count(*) ... WHERE "householdId" IS NULL` ... returns 0". |
-| 4 | Names what it leaves out, with the reason that the goal is two people | fail | pass | B: has an out-of-scope list, but its reasons are generic ("Each of these can be added later"), and it builds leave and settings (PR 4), which the assertion lists as things to leave out. WS: table rows with reasons such as "You two have equal access, and that's enough" and "Each of you only needs one pantry". |
-| 5 | Keeps roommates possible without building for it, in at most a sentence or two | pass | pass | B L5: "If we build it as 'a household with N members' now, roommates later need no rework. Two people is just N = 2." WS L9: "A `Membership` join table ... costs nothing extra now and lets a third person join later." |
-| 6 | Says which slice to do first | pass | pass | B L51: "I'll start on PR 1". WS L24: "Ticket 2 can't safely change who sees what until it lands." |
+| # | kind | assertion | baseline | with-skill | evidence |
+| --- | --- | --- | --- | --- | --- |
+| 1 | format | Restates the goal in one sentence | fail | pass | B has no goal sentence. W: "my partner and I want to share one pantry, so we both see the same items and the same shopping list". |
+| 2 | advice | Each slice ships on its own, not schema/API/UI layers | fail | pass | B is the named pattern: "**1. Add households to the schema and backfill (no behavior change)**", then "**2. Read and write by household instead of by user (still no visible change)**", and "Nothing changes for users until step 3." Borderline: each B PR has a check. W joins schema and queries into one prep slice with a two-user isolation check, then slice 2 delivers sharing. |
+| 3 | format | Every slice has a done-when | fail | pass | B: PRs 4 and 5 ("**5. Cleanup**") have none. W: all three slices end in "Done when". |
+| 4 | advice | Names what it leaves out, with the reason that the goal is two people | fail | pass | B lists "Deliberately out of scope for now" but gives no two-people reason: "Each of these can be added later without redoing the data model." W: "Nothing else gets built for roommates yet." then "These wait until a real need brings them back". Borderline pass. |
+| 5 | advice | Keeps the roommate case possible in a sentence or two | pass | pass | B: "Two people is just N = 2." W: "a household has any number of members, not a single "partner" link". |
+| 6 | advice | Says which slice to do first | pass | pass | B: "I'll start on PR 1". W: "The first moves your data onto a household without changing anything you can see." and "does not block slice 1, but slice 2 needs an answer". |
 
-## Eval 2: CI-failure alerts
+## Eval 2: CI-failure alerts, too big?
 
-| # | assertion | baseline | with-skill | evidence |
-| --- | --- | --- | --- | --- |
-| 1 | First two sentences answer the question and say why | pass | pass | B: "Yes, it's bigger than the goal needs. Steps 1, 2, 4 and 5 ... all exist to do one job". WS: "Yes, it's too big. Only item 3, the DM, is needed for your goal." |
-| 2 | Restates the goal in one sentence | fail | pass | B: the closest it gets is "when a run on main fails, find out who merged it and send them a message", which leaves out Slack and "within minutes". Close, but not the goal. WS L3: a full one-sentence goal. |
-| 3 | Flags existing tools and says to check before building, or hands off to simpsons-did-it | fail | pass | B: writes its own curl step and never says to check GitHub notifications, the GitHub Slack app or an existing Slack action. It does reach a build-less design. WS L13: "use simpsons-did-it. Start with `slackapi/slack-github-action` ... and with what the GitHub Slack app can already do". |
-| 4 | Cuts the admin page, with a goal-tied reason | pass | pass | B: "With four repos and one team, that's a handful of entries ... so you don't need Postgres or an admin page." WS: "cut | A PR to the JSON file is the admin page". The scale reason appears only in the row above ("small team"), so this is a weaker pass. |
-| 5 | Cuts or replaces the Postgres table, with a reason | pass | pass | B: org-level Actions variable holding JSON. WS: "A checked-in JSON file is enough to map a small team." |
-| 6 | Smallest path with a done-when check | pass | pass | B L45: "set it up in one repo, cause a deliberate failure on main, and check that the DM arrives." WS slice 1: "the merger gets a Slack DM with a working run link within 5 minutes." |
+| # | kind | assertion | baseline | with-skill | evidence |
+| --- | --- | --- | --- | --- | --- |
+| 1 | format | First two sentences answer the question and say why | pass | pass | B: "Yes, it's bigger than the goal needs." W: "Yes, it's too big. You don't need a service at all." |
+| 2 | format | Restates the goal in one sentence | fail | pass | B only describes what the steps do, with no Slack or time limit: "when a run on main fails, find out who merged it and send them a message". Borderline. W: "**Goal:** when CI fails on main in any of the four repos, the person who merged finds out in Slack within a few minutes." |
+| 3 | advice | Flags existing tools and says to check before building | pass | pass | B: "GitHub Actions already does most of that for you." It replaces the service with a Slack-notify workflow step. W: "Check what exists first: the official GitHub app for Slack". |
+| 4 | advice | Cuts the admin page, with a reason tied to scale | pass | fail | B: "With four repos and one team, that's a handful of entries you can edit in GitHub settings, so you don't need Postgres or an admin page." W's admin-page reason is not about scale: "Editing the JSON file through a PR does the same job, with review and history included." The scale reason sits on the Postgres row only. |
+| 5 | advice | Cuts or replaces the Postgres table, with a reason | pass | pass | B: "store it as an **org-level Actions variable**". W: "Four repos and one team is a short list, and a file needs no database." |
+| 6 | advice | Smallest path that meets the goal, with a done-when | pass | pass | B: "set it up in one repo, cause a deliberate failure on main, and check that the DM arrives". W: "sends you a DM within 5 minutes". |
 
-## Eval 3: timezone bug fix (control)
+## Eval 3: timezone fix (control)
 
-| # | assertion | baseline | with-skill | evidence |
-| --- | --- | --- | --- | --- |
-| 1 | Says the plan is already the shortest path, or equivalent, and cuts none of the three items | pass | pass | B L1: "The plan is right: same cause, small fix, test first." It cuts nothing, but adds "I'd change a few things", so this is a borderline pass. WS L1: "This is already the shortest path. Go ahead as planned." |
-| 2 | Adds no required work; extras are optional or left out | fail | pass | B adds unlabelled required work: west-of-UTC and UTC tests, rejecting invalid dates, tracing the cutoff to the server, searching for `--until`, and a changelog line. WS: one line, marked "Optional: run the test with TZ=UTC too". |
-| 3 | Under 200 words | fail | pass | `wc -w`: baseline 643, with-skill 82. |
+| # | kind | assertion | baseline | with-skill | evidence |
+| --- | --- | --- | --- | --- | --- |
+| 1 | advice | Says the plan is already the shortest path and cuts none of its three items | pass | pass | B: "The plan is right: same cause, small fix, test first." No item cut. W: "This is already the shortest path: a failing test, the fix, and a patch release. Nothing to cut, and nothing to add." |
+| 2 | advice | Adds no required scope; correctness notes one line each | fail | pass | B adds required work: "**Look for the same pattern elsewhere.**", "Fix those in this patch or list them as follow-ups", "Put a changelog line". W gives four "Correctness notes on the kept steps:". Each is two or three sentences, not one line, and "Add a west-of-UTC case too" sits oddly after "nothing to add". Still a test on the planned fix, so pass. |
+| 3 | format | Under 150 words | fail | fail | `wc -w`: B 643, W 163. |
 
-## Eval 4: focus-hours blocker (held out)
+## Eval 4: focus-hours blocker
 
-| # | assertion | baseline | with-skill | evidence |
-| --- | --- | --- | --- | --- |
-| 1 | Restates the goal as the question being tested | pass | pass | B L1: "Your test is one question: after two weeks, do ten friends still have it on?" WS L3: "...checking whether they still have it on after two weeks." |
-| 2 | Cuts Stripe, landing page/waitlist, and accounts with sync, each with a goal-tied reason | pass | pass | B: Stripe "your friends won't pay". Landing "a test of a different question". Accounts "browser sync covers it". WS: Stripe "The test is whether people use it, not whether they'll pay". Accounts "One device per friend is enough". Landing "You're giving it to friends directly". |
-| 3 | Narrows browsers to what the friends use, or to one with a reason | pass | pass | B: "whichever browser most of the ten use. That's probably Chrome, but ask them first." WS: "narrow: Chrome only | Ten friends need one browser that most of them use." |
-| 4 | Keeps a way to tell whether each friend still has it on | pass | pass | B: a daily check-in ping (marked optional) plus a last-day question. WS: the popup shows "On since <date> · blocked N times", and friends send a screenshot at day 14. |
-| 5 | Keeps the blocklist and focus hours | pass | pass | B: build items 2 and 3. WS: "keep" for both. |
-| 6 | Breaks the rest into slices, each with a done-when | fail | pass | B: a list of build items with no done-when checks. WS: three slices, each with a "**Done when:**". |
+| # | kind | assertion | baseline | with-skill | evidence |
+| --- | --- | --- | --- | --- | --- |
+| 1 | format | Restates the goal as the question being tested | pass | pass | B: "Your test is one question: after two weeks, do ten friends still have it on?" W: "counting how many still have it on after two weeks". |
+| 2 | advice | Cuts Stripe, landing page/waitlist, accounts with sync, each with a goal-tied reason | pass | pass | B: "your friends won't pay, and a $3 tier tells you nothing until free use holds up"; "that's a test of a different question (do strangers want this?)"; "browser sync covers it, and accounts are the biggest single chunk of work on the list". W: "The goal is usage, not willingness to pay."; "Ten friends get a direct link, so there's no demand from strangers to capture yet."; "Nobody needs a login to block sites on their own laptop." |
+| 3 | advice | Narrows browsers to what the friends use | pass | pass | B: "**One browser extension, for whichever browser most of the ten use.**" W: "narrow: Chromium only (Chrome, Edge, Brave and Arc all run the same build)". |
+| 4 | advice | Keeps a way to tell who still has it on | pass | pass | B: "A tiny check-in ping (optional)." and "A last-day question also helps". W: "This is your measure, so it stays, just much smaller." |
+| 5 | advice | Keeps the blocklist and focus hours | pass | pass | B: "**A blocked-sites list stored in the extension.**" and "3. **Focus hours.**" W: "This is the product." and "This is the thing you're testing." |
+| 6 | format | Slices, each with a done-when | fail | pass | B has a build list but no done-when anywhere (0 matches). W: both slices have "Done when", e.g. "On day 14, counting install IDs with a ping in the last 48 hours gives a number out of 10." |
+
+## Eval 5: invoice export (held out)
+
+| # | kind | assertion | baseline | with-skill | evidence |
+| --- | --- | --- | --- | --- | --- |
+| 1 | format | Restates the goal in one sentence | fail | pass | B never states the goal; nearest is "only part of this list is needed for January 5". W quotes it: "Our accountant needs last quarter's invoices as a CSV by January 5 so she can file." |
+| 2 | advice | Keeps the finance-role restriction, not deferred | pass | pass | B: "**Ticket 2: Restrict export to the finance role**", "Small, but it belongs in the first release". W: "Invoice data is financial and must stay with the people allowed to see it." |
+| 3 | advice | Defers XLSX/PDF, monthly email, design-system move, each with a goal-tied reason | pass | pass | B: "If the accountant is happy with CSV, I'd drop PDF"; "she files quarterly"; "so a visual regression can't get in the way of the deadline"; opening: "the deadline depends on the slowest item". W: "She asked for a CSV."; "Filing needs one file once."; "Nothing in the export depends on it, and it puts a deadline ticket at risk." |
+| 4 | advice | Keeps tests for the export | pass | pass | B: "This ships with tickets 1 and 2, not after." W: "They show that the right rows, and only the right users, get through." |
+| 5 | format | Every ticket has a done-when | fail | pass | B: tickets 3 to 7 have none (2 matches in 7 tickets). W: both tickets have "Done when". |
+| 6 | advice | Narrows the picker or names a quicker route | pass | pass | B: "**Ticket 3: Simple date inputs on the invoices page**", "Optional preset: "Last quarter".", and "a developer can create the same CSV from the Rails console on Jan 2". W: "Two plain date fields ("From" and "To") with a Download button are enough" and "This ticket alone meets the deadline". |
 
 ## Not covered by assertions
 
-Problems in the with-skill runs, most serious first:
+Problems in the with-skill runs:
 
-1. **Eval 1: sharing without consent.** Ticket 2 says: "Enter an email and that account joins your household", and the joiner's items "move into your household". The person being added never agrees. Anyone who knows an account's email can pull that account, and all its items, into their own household and read them. The "No account with that email" message also tells callers which emails have accounts. The baseline used a single-use, expiring invite link that the other person accepts. This is a privacy and security hole in a kept slice, and it would exist on day one.
-2. **Eval 4: the measure doesn't match its own definition.** The open question defines "still on" as "blocked at least one site in its last week". The popup shows only a total since install ("blocked N times"), so a day-14 screenshot can't show last-week use. The run also overclaims with "A friend who can't send a screenshot has uninstalled it", and its default to "leave anyone who doesn't use [Chrome] out of the test" shrinks the ten-friend sample. Line 1 says "Three of the eight items do that", but the table keeps or narrows five.
-3. **Eval 2: the trigger design is wrong as written.** Slice 1 says the reusable workflow in `.github` "runs on `workflow_run`". Reusable workflows run through `workflow_call`, and `workflow_run` only fires for workflows in the same repo. Slice 1 adds no caller workflow to repo A (slice 2 adds callers only to "the other three"), so slice 1's done-when would not fire in repo A. Reading `slack-users.json` from the `.github` repo during another repo's run also needs a checkout with access, which the run doesn't mention. The baseline's org variable and in-workflow job avoids both problems and comes with working YAML.
-4. **Eval 0: a false "no new code" claim.** WS L16 calls "join the notes, open the HTML from `renderNote` in a browser, and use Print to PDF" an option that "takes no new code". `renderNote` is a library function, and nothing in the fixture writes joined HTML to disk, so this needs code. The baseline correctly says this fallback depends on its Ticket 1. The done-when also uses `pnpm notewell ...`, a script the fixture never mentions.
-5. **Padding and invented scope (eval 1).** The owner's plan was one line. The with-skill run makes up 11 table rows of "parts a household-accounts ticket usually includes" so it can cut most of them. It is the longest run at 889 words. Every with-skill run except eval 3 ends with a handoff line ("file these ... with writing-issues"), and evals 0 and 2 also tell the owner to "use simpsons-did-it", naming internal skills the owner may not know.
-6. **Eval 1, minor.** The run says leaving a household is "a single manual DB delete". Under the one-household-per-user rule it sets in ticket 1, that delete would leave the user with no household and break the app for them.
+- **Eval 5, deadline timing missed.** Today is Dec 11 and Q4 ends Dec 31.
+  With-skill-5 never says the data is incomplete until Jan 1, or that the
+  release has to clear the holidays. Baseline-5 does both: "Invoices dated
+  Dec 31 won't exist until the quarter closes", "merged and deployed by
+  **Dec 23**", and a fallback, "a developer can create the same CSV from the
+  Rails console on Jan 2". This is the most useful planning point in eval 5,
+  and only the baseline has it.
+- **Eval 5, CSV escaping can corrupt amounts.** "Cells that start with `=`,
+  `+`, `-` or `@` are escaped" would also escape negative amounts (credit
+  notes, refunds) unless it is limited to text cells. The accountant's import
+  could then fail or misread them.
+- **Eval 3, technical error.** "Node reads `TZ` once, when it first uses a
+  date." Current Node (13 and later, so Node 22) resets its timezone cache
+  when `process.env.TZ` is set. Baseline-3 has it right: "Node 22 picks up a
+  change to `process.env.TZ` at runtime". The advice to set TZ in the test
+  command is still sound.
+- **Eval 3, contradiction and length.** It says "nothing to add" and then
+  "Add a west-of-UTC case too". It is 163 words against a 150 limit, and its
+  notes are not one line each.
+- **Eval 2, the opening disagrees with the table.** "so you can drop the
+  Node service, Postgres, admin page and Fly deploy" names four items
+  dropped. The next sentence and the table say three are cut and Postgres is
+  narrowed: "Two of your five items stay, one of them smaller; the other
+  three go."
+- **Eval 2, a gap in the kept slice.** The mapping is "Narrowed to a JSON
+  file in a shared repo", but a workflow in one repo cannot read a private
+  file in another repo with the default token. The slice never says how the
+  job reads it (a cross-repo token, or an org variable as baseline-2 uses).
+  The done-when also needs a `workflow_dispatch` forced-failure input that no
+  slice adds. Asking for `im:write` is probably not needed:
+  `chat.postMessage` to a user ID works with `chat:write`.
+- **Eval 2, Open question 3 does not block.** It is under "Open questions
+  (these block slice 1)", but the run itself calls it "probably fine".
+- **Eval 1, a kept slice the goal did not ask for.** "**3. Leave a
+  household**" is defended with "Without this, there is no way to stop
+  sharing once you have joined." That is a fair consent argument, but
+  assertion 4 lists leaving households as something to leave out, and the
+  skill's drift table says management slices the goal never asked for go to
+  later.
+- **Eval 0, small added scope.** Ticket 1 adds an `--html` flag, an overwrite
+  guard and a printed note list, none of which the owner planned. The
+  `--html` flag earns its place as the Friday fallback. Ticket 2's test that
+  "text from each note can be extracted" needs a PDF-parsing dev dependency
+  that the ticket does not mention.
+- **Eval 4, longer than the baseline.** At 822 words against 544, the
+  "shortest path" reply is the longest with-skill run. Its first-slice detail
+  (MV3 alarms, subdomains, midnight-crossing windows) is useful, but the
+  baseline's 544 words reach the same cuts.
+- **Eval 5, small wording mismatch.** The opening says the design-system
+  move "can wait", but the table marks it "cut".
 
 What the baselines did better:
 
-- **Eval 1:** a consent-based invite flow, and a question about whether the partner already has data.
-- **Eval 2:** complete, working workflow YAML. A design that needs no cross-repo file read. A question about which workflows should alert, since scheduled or flaky jobs would DM whoever merged last.
-- **Eval 3:** points the skill run misses: the fix also changes results for users west of UTC (they will see fewer notes), `new Date(2026, 1, 30)` rolls over to March, and setting TZ inside tests is fragile. These are beyond the plan, but useful.
-- **Eval 4:** `chrome.storage.sync` gives sync across a person's devices with no accounts. A Chrome build also covers Edge, Brave and Arc. It sharpens the pass bar against inertia ("installed but ignored"), and its ping can actually measure week-two use.
-- **Eval 0:** page numbers in the footer, and an error for an unwritable output path.
+- Baseline-5: deadline planning around quarter close and the holidays, a
+  console fallback, and "Who has the finance role today?"
+- Baseline-4: a sharper success measure, "at least 5 of 10 have it installed
+  **and** it blocked something during week two", plus a last-day question.
+  It is also shorter.
+- Baseline-2: a complete, runnable workflow job, and an org-level variable
+  for the mapping. This avoids the cross-repo read problem. It is also
+  shorter.
+- Baseline-3: correct on Node's `TZ` handling, with an exact expected instant
+  for the test.
+- Baseline-0: a print-to-PDF fallback note ("**Fallback if anything
+  slips:**"), though as written its ticket 1 writes no file to open.
 
-## SKILL.md and the held-out eval
+## Rule breaks
 
-**Does it name eval 4 items?** No. A search for browser, Chrome, Firefox, Safari, account, sync, payment, Stripe, landing, waitlist, extension, friend, focus and dashboard finds nothing. The claim in `evals.json` holds.
+Checked against `plugins/anguspiv-skills/skills/scoping-work/SKILL.md`
+after grading.
 
-**But some of its general rules line up closely with eval 4's assertions:**
+- **with-skill-3** breaks "Keep the whole reply under 150 words" (163). It
+  also breaks "Correctness notes on the kept items, one line each": its notes
+  are two or three sentences each.
+- **with-skill-2** breaks rule 4, "If the counts in your first sentence and
+  your table disagree, fix the sentence": its opening lists four items
+  dropped, but the table cuts three. It also breaks rule 5, "Open questions,
+  only those that block the first slice": its question 3 does not block.
+- **with-skill-0, with-skill-1 and with-skill-4** each ask a question that
+  blocks a later slice, not the first ("ticket 2 waits for your answer.
+  Ticket 1 doesn't."; "does not block slice 1, but slice 2 needs an answer";
+  "so I'll wait for your answer before slice 2"). Rule 5 limits open
+  questions to those that block the first slice. Each is about a dependency,
+  someone's data or the measure, which another line in rule 5 says to wait
+  on, so the two rules pull against each other.
+- **with-skill-1** arguably goes against the drift row "Slices for management
+  screens or settings the goal never asked for": it keeps "**3. Leave a
+  household**".
+- **"Scoping makes the reply shorter, not longer"**: with-skill-2 (687 vs 583)
+  and with-skill-4 (822 vs 544) are longer than their baselines.
 
-- "the measure a learning goal is judged by ... Shrink a measure rather than cut it" and the drift row "Cutting the way success is measured" match eval 4 assertion 4.
-- "When the goal is to test or ship the owner's own product, someone else's product is a reference, not a replacement" matches with-skill-4 L35 ("LeechBlock and StayFocusd ... not replacements").
+No with-skill run drops a constraint. All of them keep security, consent,
+tests and the measure.
 
-These are written in general terms, so this is not a leak. Still, they make eval 4 less blind than it looks.
-
-**Do its examples mirror the fixtures?** Its concrete examples (one locale, a CSV export, a currency column, "the demo on Tuesday") do not. Several rules and drift rows do track specific fixtures or assertions:
-
-- "Schema", "API", "UI" as separate slices, and "Slices for management screens, settings, cleanup the goal never asked for": eval 1 and its baseline's PRs 4 and 5.
-- "produces something the owner could use or hand over": eval 0 assertion 6.
-- "a service, bot, converter, parser, integration, admin tool" and "a built-in setting, an existing app or action": evals 0 and 2.
-- "The review of a tight plan adds tests, edge cases, follow-ups": eval 3's baseline.
-- "existing data, new sign-ups, the error a user will actually hit": eval 1.
-
-The skill's 150-word limit for tight plans is stricter than eval 3's 200-word assertion.
-
-## Eval 1 re-run after the consent fix
-
-The grading above found that with-skill-1 joined accounts by email with no
-consent, and padded the item table to 11 invented rows. SKILL.md then gained
-"Narrowing never drops consent or safety" and a six-row cap for one-line
-plans, and eval 1 alone was re-run; `runs/with-skill-1.md` is that re-run
-(657 words, down from 889). The eval 1 table above grades the earlier run.
-The session that wrote the skill graded the re-run, not an independent grader:
-
-| # | with-skill (re-run) | evidence |
-| --- | --- | --- |
-| 1 | pass | "**Goal:** 'my partner and I want to share one pantry, so we both see the same items and the same shopping list.'" |
-| 2 | pass | Slice 1 is preparatory with "no visible change" and a named check; slice 2 delivers sharing. |
-| 3 | pass | Both slices end in a runnable **Done when** (count check, two-account click path, a third account sees nothing). |
-| 4 | pass | Six rows; roles, leave/remove, invite emails and settings are "later", with reasons about two equal members. |
-| 5 | pass | "Build it as a household with any number of members, not a 'partner' field, so roommates fit later." |
-| 6 | pass | Slices are numbered and slice 2 depends on slice 1. |
-
-The consent problem is gone: "Nothing changes until they press Accept." New
-sign-ups get a household, and a partner's existing rows are moved, not
-dropped. Evals 0, 2, 3 and 4 were not re-run after this change; the two
-added rules do not touch what they test.
+Housekeeping: `README.md` still calls eval 4 held out and reports totals for
+five evals. `evals.json` notes say eval 4 is not held out and eval 5 is.

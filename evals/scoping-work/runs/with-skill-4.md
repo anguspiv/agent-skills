@@ -1,42 +1,49 @@
-The shortest path is a Chrome-only extension with a block list, focus hours, and a counter that proves it is still on. Three of the eight items do that. Accounts, payments, the landing page and the other two browsers don't help you learn whether ten friends keep it on.
+The shortest path has five of your eight items. Two stay as written: the blocked-site list and focus hours. Three get smaller: the extension, the onboarding, and the dashboard. Accounts, Stripe and the landing page don't help you learn whether ten friends keep it on, so they wait.
 
-**Goal:** "find out whether a site blocker for 'focus hours' is something people actually use". You'll test that by giving it to ten friends and checking whether they still have it on after two weeks.
+**Goal:** find out whether people actually use a focus-hours site blocker. You'll measure it by giving it to ten friends and counting how many still have it on after two weeks.
 
-| item | decision | why | what would bring it back |
+| Item | Call | Why | What would bring it back |
 | --- | --- | --- | --- |
-| Extension for Chrome, Firefox and Safari | narrow: Chrome only | Ten friends need one browser that most of them use. Safari alone means an Xcode wrapper and an Apple developer account. | Two or more of the ten don't use Chrome. Firefox is then a small port, because it uses the same WebExtension APIs. |
-| User accounts with sync | cut | One device per friend is enough to see whether they keep it on. | People ask for it on a second device after the test. |
-| Edit a list of blocked sites | keep | Without it there's nothing to block. | |
-| Set focus hours | keep | This is the idea you're testing. | |
-| Onboarding tutorial with screenshots | narrow: three lines of setup in the message you send each friend, and the options page opens on install | You can explain it to ten friends yourself. | You hand it to people you can't message. |
-| Stripe $3/month pro tier | cut | The test is whether people use it, not whether they'll pay. | Most friends still have it on at day 14 and you want to test paying next. |
-| Usage dashboard for you | narrow: the popup shows "On since <date> · blocked N times", and friends send a screenshot at day 14 | This is your measure, so shrink it rather than cut it. With ten friends you can just ask them. A friend who can't send a screenshot has uninstalled it, and that is your answer. | You don't trust self-reports, or you go past people you know. Then add an anonymous daily ping. |
-| Landing page with a waitlist | later | You're giving it to friends directly. | Day 14 looks good and you want strangers. |
+| Extension for Chrome, Firefox, Safari | narrow: Chromium only (Chrome, Edge, Brave and Arc all run the same build) | Ten friends need one build that installs. Safari needs Xcode and a $99/yr Apple account. | A friend who only uses Firefox (a small port) or Safari |
+| User accounts with sync | later | Nobody needs a login to block sites on their own laptop. `chrome.storage.sync` already syncs settings across a person's Chrome installs. | Friends asking to share one list across different browsers |
+| Edit a list of blocked sites | keep | This is the product. | |
+| Set focus hours | keep | This is the thing you're testing. | |
+| Onboarding tutorial with screenshots | narrow: the settings page opens on install, with one line of instructions and the data notice | You're handing it to friends yourself, and your message to them is the tutorial. | Handing it to strangers |
+| Stripe $3/month pro tier | later | The goal is usage, not willingness to pay. Asking friends to pay would also skew your two-week count. | A next test of whether people will pay |
+| Usage dashboard for you | narrow: one daily "still here" ping into a sheet, no dashboard UI | This is your measure, so it stays, just much smaller. "How often it blocked something" can be a single counter in the same ping. | Keeping it running for more than ten people |
+| Landing page with waitlist | later | Ten friends get a direct link, so there's no demand from strangers to capture yet. | Testing demand beyond your friends |
 
 ## Slices
 
-1. **Block listed sites during focus hours (Chrome).** An options page to add and remove sites and to set the days and the start and end time. During those hours, listed sites show a "Focus hours, back at 12:00" page instead of loading. It needs to handle these day-one cases:
-   - a listed `x.com` also blocks `www.x.com`
-   - a tab already open on a listed site gets blocked when focus hours start
-   - times use the local time zone
-   - the list and hours survive a browser restart
+**1. Block a list of sites during focus hours, in Chrome**
+A settings page with a list of domains, day checkboxes, and start and end times. Blocking uses `declarativeNetRequest` rules that `chrome.alarms` switches on and off at the window edges. Don't use timers, because the MV3 service worker gets put to sleep. Things to handle on day one:
+- Subdomains: blocking `reddit.com` also blocks `old.reddit.com`.
+- Tabs that are already open on a blocked site when the window starts.
+- Windows that cross midnight (22:00–02:00).
+- Local time zone.
+- Settings that survive a browser restart.
 
-   **Done when:** you load it unpacked and add `example.com`, then:
-   - with hours set to include now, opening `example.com` shows the block page
-   - with hours set to exclude now, it loads
-   - after you quit and reopen Chrome, both settings are still there
+Before writing this, read how LeechBlock NG (open source) handles schedules. Use it as a reference only, not a replacement, since you're testing your own product.
 
-2. **Show proof it's still on.** The popup shows the install date and how many times it has blocked something. The count must survive restarts.
-   **Done when:** you hit a blocked site three times, restart Chrome, and the popup shows "blocked 3 times" with today's install date.
+Done when:
+- After "Load unpacked", adding `reddit.com` with hours that cover now makes both `reddit.com` and `old.reddit.com` show the block page.
+- Moving the end time to a minute ago makes them load again.
+- After quitting and reopening Chrome, the settings are still there.
+- A unit test for "is this time inside focus hours" passes, including the case that crosses midnight.
 
-3. **Get it into ten friends' hands.** Publish it as an unlisted Chrome Web Store item. An unpacked extension gets "disable developer mode extensions" warnings, and those would push friends to turn it off, which skews the result. Submit early, because review can take a few days. Send the link with the three-line setup and a note that you'll ask for a popup screenshot in two weeks.
-   **Done when:** one friend installs from the link on their own machine and sends a screenshot of the popup.
+**2. Hand it to ten friends and count who still has it on**
+Once a day, the extension sends a random install ID, "enabled", and the number of blocks since the last ping. It never sends URLs or list contents, and the first-run page says exactly that. Use `chrome.runtime.setUninstallURL` to record uninstalls. A disabled extension stops pinging, which correctly counts as "off".
 
-Optional: LeechBlock and StayFocusd are good references for how blocking rules behave. They're not replacements, because the point is to test yours.
+Before building a backend, check whether a hosted form or a sheet-backed endpoint can receive the ping. One probably can.
+
+Publish as an unlisted Chrome Web Store item. That costs a one-time $5, and review takes a few days, so submit early. Unpacked installs keep nagging people and can get switched off.
+
+Done when:
+- Installing in a second Chrome profile adds a row to the sheet within a day.
+- Uninstalling it adds an uninstall row.
+- On day 14, counting install IDs with a ping in the last 48 hours gives a number out of 10.
 
 ## Open questions
 
-- **Do all ten use desktop Chrome?** If I don't hear otherwise, I'll build for Chrome only and leave anyone who doesn't use it out of the test.
-- **What counts as "still on"?** If I don't hear otherwise, the extension is still installed and blocked at least one site in its last week.
-
-To file these slices as issues, use writing-issues.
+1. **Which browsers do the ten use?** If I don't hear otherwise, I'll build for Chromium only. That's cheap to change: Firefox is a small port.
+2. **How do you want to count "still on"?** One option is the automatic ping in slice 2. It needs your friends' OK and a small endpoint. The other is simply asking them on day 14. That's zero code, but friends tend to say yes to be polite. This decides how success is measured, so I'll wait for your answer before slice 2.

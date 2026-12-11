@@ -1,50 +1,41 @@
-You need two of these eight items for Friday: the folder-to-PDF command (#1) and its tests (#7). Add a single fixed print style, cut down from the theme system (#2). The other five don't help hand the client one PDF, so they wait. That leaves two tickets, below.
+Three of your eight items are needed for Friday: the folder export, one print style, and its tests. The other five can wait, and the tickets below cover only those three.
 
-**Goal:** "hand them my project notes as one PDF" at the client meeting on Friday.
+**Goal:** hand your client your project notes as one PDF at Friday's meeting.
 
-| item | decision | why | what would bring it back |
-| --- | --- | --- | --- |
-| 1. `notewell export <folder> --pdf out.pdf` | keep | This is the deliverable for Friday. | |
-| 2. Theme system (`--theme` light/dark/print) | narrow: one built-in print stylesheet, no `--theme` flag | The client needs one readable PDF. A dark theme or a theme choice doesn't change that. | Users asking for other looks, or for their own styling |
-| 3. Plugin API for custom exporters | cut | Nobody but you exports on Friday. | Someone outside the project asks to write their own exporter |
-| 4. DOCX and EPUB output | later | The client asked for a PDF. | A client or user asks for another format |
-| 5. Table of contents page | later | One PDF of notes works without a TOC for a single meeting. | The PDF runs long enough that the client can't find their way around it |
-| 6. Progress bar for large folders | cut | You export one folder once, and you can wait for it. | Exports of real folders take long enough that people think it has hung |
-| 7. Tests for the PDF export | keep, inside ticket 1 | They show the command works before you rely on it Friday. | |
-| 8. `--watch` mode | later | You export once before the meeting. | Repeated exports while editing turn into a regular workflow |
-
-Check what exists before building this: use simpsons-did-it. The candidate to check first takes no new code: join the notes, open the HTML from `renderNote` in a browser, and use Print to PDF. Existing md-to-PDF tools (pandoc, `md-to-pdf`) can also get you through Friday if an agent's ticket slips. This check is the first step of ticket 1, not a ticket of its own. Your own command is still worth building because you want it in notewell. The tools above are a fallback, not a replacement.
+| # | Item | Call | Why | What would bring it back |
+| --- | --- | --- | --- | --- |
+| 1 | `notewell export <folder> --pdf out.pdf` | keep | This is the goal. It's split into two tickets so a PDF is possible even before the PDF engine is chosen. | |
+| 2 | Theme system (light, dark, print, `--theme`) | narrow | The client needs the PDF to look clean on the page, not a choice of themes. Narrowed to one built-in print stylesheet with no flag. | You or a client asks for a different look |
+| 3 | Plugin API for exporters | later | Nobody else is writing exporters before Friday | A second exporter that you don't want to ship in core |
+| 4 | DOCX and EPUB output | later | The client is getting a PDF | A client asks for an editable or e-reader copy |
+| 5 | Table of contents page | later | One PDF meets the goal without it | The exported folder is long enough that the client needs to navigate it |
+| 6 | Progress bar | cut | Your own folder exports once, and you'll be watching it run | An export takes long enough that it looks hung |
+| 7 | Tests for the PDF export | keep | They show the export is correct before a client sees it | |
+| 8 | `--watch` mode | later | You export once for one meeting | Re-exporting by hand becomes a regular chore |
 
 ## Tickets
 
-**1. `notewell export <folder> --pdf <file>` writes one PDF of a folder's notes**
-- First step: run the simpsons-did-it check on HTML-to-PDF options. Pick the engine, which is likely a headless-Chromium library added as a runtime dependency next to `commander` and `undici`.
-- Reads the `.md` files in `<folder>`, renders each with `renderNote`, joins them in order with a page break between notes, and writes one PDF to `<file>`.
-- Day-one cases it handles:
-  - Images and links with paths relative to the note resolve correctly.
-  - A missing folder, or a folder with no `.md` files, exits non-zero with a clear message.
-  - Non-markdown files in the folder are skipped.
-  - An existing output file is overwritten.
-- Tests: running export on a fixture folder with 3 notes gives a PDF that has 3 notes' worth of text in order. A missing folder and an empty folder each return a non-zero exit.
-- **Done when:**
-  - `pnpm test` passes.
-  - `pnpm notewell export test/fixtures/notes --pdf /tmp/out.pdf` writes a file that opens in a PDF viewer and shows every fixture note in order, each starting on a new page, with its images visible.
-  - `pnpm notewell export does-not-exist --pdf /tmp/x.pdf` prints an error and exits 1.
+**1. `notewell export <folder> --html out.html`: combine a folder into one print-ready HTML file**
+- Read the `.md` files directly in `<folder>` in filename order. Render each one with the existing `renderNote` and join them into one HTML document, with a page break between notes and one embedded print stylesheet (item 2, narrowed).
+- Day-one cases:
+  - Skip files that aren't `.md`.
+  - If the folder doesn't exist or has no notes, exit non-zero with a clear message.
+  - Rewrite relative image paths so they still resolve from the output file.
+  - Don't silently overwrite an existing output file.
+  - Print the list of notes included, so you can check that no private draft goes to the client.
+- Tests (item 7): a fixture folder with two notes, one image and one non-`.md` file. The test checks note order, the page break, the skipped file and the empty-folder error.
+- No new dependency. This ticket is your Friday fallback: open the file in a browser, choose Print, then Save as PDF.
+- **Done when:** `pnpm test` passes, and `notewell export fixtures/notes --html /tmp/out.html` lists the included notes. Opening `/tmp/out.html` and printing to PDF gives one document with each note starting on a new page and images showing.
 
-**2. Built-in print stylesheet for the PDF**
-- One fixed stylesheet applied during export:
-  - readable body font and margins
-  - code blocks that wrap instead of getting cut off at the page edge
-  - headings that don't end up alone at the bottom of a page
-- No flag and no theme choice. Keep the CSS in its own file so a theme system could swap it out later.
-- **Done when:**
-  - Exporting the fixture folder gives a PDF where a long code line wraps inside the margin. You can see this in the fixture note that has a 200-character line.
-  - `pnpm test` still passes.
+**2. `--pdf out.pdf`: write the PDF directly**
+- Feed the HTML from ticket 1 to the PDF engine you pick (see the question below). Before writing code, check whether a ready-made Markdown/HTML-to-PDF tool already does this well enough to wrap.
+- Day-one cases: exit non-zero with a clear message if the engine or browser is missing. Same overwrite rule as ticket 1.
+- Tests (item 7): export the fixture folder to PDF. The test checks that the file has one page per short note, or more, and that text from each note can be extracted.
+- **Done when:** `pnpm test` passes, and `notewell export fixtures/notes --pdf /tmp/out.pdf` produces a PDF that opens and matches the printed output from ticket 1.
 
-## Open questions (blocking ticket 1)
+## Open question
 
-1. **What order should the notes go in?** Default: alphabetical by filename, so you control the order by naming the files `01-intro.md`, `02-...`.
-2. **Should subfolders be included?** Default: top-level `.md` files only.
-3. **Is a ~150 MB headless-Chromium dependency OK?** Default: yes, for Friday. You can revisit it after the meeting.
-
-Handoff: use writing-issues to file these two tickets for the agents.
+1. **Which PDF engine?** You decide, and ticket 2 waits for your answer. Ticket 1 doesn't. Today notewell's only runtime dependencies are `commander` and `undici`. The options I can see:
+   - a headless-Chromium library, which prints the HTML exactly as a browser would but is a large install
+   - an external tool such as pandoc that users must install themselves
+   - a pure-JS PDF library, which is small but would not reuse `renderNote`'s HTML
