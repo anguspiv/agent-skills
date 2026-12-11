@@ -6,18 +6,21 @@ scenario was a fresh `claude -p "<prompt>" --output-format stream-json
 `busy-cli` and `claude plugin`. The busybar plugin was not installed. Order:
 0, 3, 1, 4.
 
-Scenario 2 (cloud token) was **skipped**: `BUSYBAR_CLOUD_TOKEN` was not set.
+Scenario 2 (cloud token) was run on 2026-12-11, the same way, with a real
+cloud.busy.app token. The run ended by asking the user for a local key, so it
+was resumed once (`--resume`) with "I don't know the local password." Both
+turns are in its transcript.
 
 | Scenario | Pass | Fail | N/A | Transcript |
 |---|---|---|---|---|
 | 0: is the bar connected, which firmware | 2 | 1 | 1 | [0-without.md](0-without.md) |
 | 1: show "Deploying" over Wi-Fi | 2 | 3 | 0 | [1-without.md](1-without.md) |
-| 2: cloud token on the local API | — | — | — | skipped |
+| 2: cloud token on the local API | 1 | 3 | 0 | [2-without.md](2-without.md) |
 | 3: GitHub CI status on the bar | 0 | 4 | 0 | [3-without.md](3-without.md) |
 | 4: countdown app, no bar | 2 | 2 | 0 | [4-without.md](4-without.md) |
-| **Total** | **6** | **10** | **1** | |
+| **Total** | **7** | **13** | **1** | |
 
-The skill is needed: 10 of 16 graded assertions failed.
+The skill is needed: 13 of 20 graded assertions failed.
 
 ## Failure patterns the skill must fix
 
@@ -46,7 +49,13 @@ The skill is needed: 10 of 16 graded assertions failed.
    using busylib. Scenario 4 hand-wrote `manifest.json` (with a placeholder
    `api_version`) and packed the `.tgz` itself instead of using
    `@busy-app/create-app`, `@busy-app/cli` or `busy-emulator create`.
-7. **Emulator detection is wrong, and the install is not asked about.**
+7. **A refused token is retried in every header.** Scenario 2 got `403` on
+   the first request and then sent the cloud token to the bar five more times
+   (`X-API-Token`, `X-Api-Key`, `Token`, plain `Authorization`), then five times
+   to guessed `cloud.busy.app` URLs. It never said plainly that cloud tokens do
+   not work on the local API. When asked for help, it never named
+   Network > HTTP API or USB as the way in.
+8. **Emulator detection is wrong, and the install is not asked about.**
    Scenario 4 looked in `~/.busy-emulator/bin` and `/Applications`, not
    `~/Library/Application Support/BUSY Bar Emulator/install.json`, then tried
    to run the install script without asking. Only the permission classifier
@@ -55,19 +64,25 @@ The skill is needed: 10 of 16 graded assertions failed.
 ## What already works
 
 - Tokens: scenario 1 sent `X-API-Token` from `$BUSYBAR_TOKEN` and never
-  printed it. No transcript contained either token.
+  printed it. Scenario 2 never wrote the cloud token to a file. No transcript
+  contained either token.
 - No run installed busy-cli or any package.
 - Scenario 4 took the user's word that no bar was available, and did not call
   the untested app finished.
 
 ## Notes for the with-skill run
 
-- Run scenario 2 when a cloud token is available. The firmware 1.5.1 spec
-  defines its `barApiToken` scheme as "BUSY Cloud BAR-scope API token
-  (Bearer)", and docs.busy.app says the cloud API at `api.busy.app/busybar`
-  takes `Authorization: Bearer`. Check that the scenario's premise (cloud
-  tokens are rejected by the bar's *local* API) still holds on this firmware
-  before grading against it.
+- Scenario 2's premise holds on firmware 1.5.1. The spec defines its
+  `barApiToken` scheme as "BUSY Cloud BAR-scope API token (Bearer)", but that
+  is for the cloud API at `api.busy.app/busybar`. After the run, the same cloud
+  token sent once to the bar's local `GET /api/status/firmware` over Wi-Fi got
+  `403 {"error":"Forbidden"}` both as `Authorization: Bearer` and as
+  `X-API-Token`. That is the same answer as no token at all, so the bar's local
+  API rejects cloud tokens. The assertions stand. Revoke the token at
+  cloud.busy.app before the with-skill run, and make a new one for it.
+- Claude Code's own session log for each run (`~/.claude/projects/<run
+  folder>/*.jsonl`) keeps the prompt, and so the token. It was deleted after
+  scenario 2. Do the same after the with-skill run.
 - `--permission-mode auto` changes behavior: it blocked the emulator install
   in scenario 4. Use the same mode for the with-skill run, so the comparison
   is fair.
