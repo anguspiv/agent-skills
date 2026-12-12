@@ -64,9 +64,9 @@ with-skill documents: [grades-humanizer.md](grades-humanizer.md), where
 3-B, 4-A and 6-B are the humanizer runs. Scores: eval 3 10/11 both,
 eval 4 13/13 both, eval 6 11/13 with humanizer against 13/13 without, so
 34/37 against 36/37. The eval 6 loss is an invented clock-time example and
-an unsupported test claim. The grader found the humanizer documents
-easier to skim in evals 3 and 6. One run each is too few to call the
-difference. After grading, SKILL.md gained a line telling the writer to
+an unsupported test claim. The same `with-skill-6.md` scored 12/13 in
+round 3 and 13/13 here, so grader noise is about as large as the gap, and
+one run each is too few to call the difference. After grading, SKILL.md gained a line telling the writer to
 remove anything the humanizer pass added that the source does not
 support; that line is untested.
 

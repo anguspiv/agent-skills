@@ -9,7 +9,7 @@ below is the fallback for when it is not.
 Two other skills shaped these rules but are not loaded, because both are
 modes for chat replies that stay on for the rest of the session:
 `i-have-adhd` (ayghri/i-have-adhd) can only be turned on by the person,
-and `caveman` drops articles, which breaks the grammar a document needs.
+and `caveman` may drop articles, which breaks the grammar a document needs.
 Their rules that suit documents are kept here and in SKILL.md: one action
 per step and the point first, from `i-have-adhd`; the small-word swaps,
 from `caveman`, in full sentences with their articles.
@@ -41,8 +41,8 @@ know it.
 
 ## Tells to cut
 
-Use this list only when `humanizer` is not installed. Each of these adds weight without adding a fact. Rewrite the sentence to
-state the fact.
+Use this list only when `humanizer` is not installed. Each of these adds
+weight without adding a fact. Rewrite the sentence to state the fact.
 
 1. Contrast with a claim nobody made: "This is not just a cache, it is
    a sync layer." State what it is.

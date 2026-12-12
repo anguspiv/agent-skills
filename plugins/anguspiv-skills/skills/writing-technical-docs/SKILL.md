@@ -100,21 +100,26 @@ replaced by what it did.
 
 ## Before it ships
 
-First, the AI-tells pass. If the `humanizer` skill is available (it may be
-listed as `humanizer:humanizer`), invoke it on the draft in its embedded
-mode, which returns only the final text. Then compare its rewrite with
-your draft. Put back anything it dropped or changed: a fact, a number,
-an identifier in backticks, a bold UI label, a heading or checklist item
-the repository's template requires. Take out anything it added that the
-source does not support, such as a new example, number or claim. If `humanizer` is not available, use
-the tells list in [references/plain-english.md](references/plain-english.md#tells-to-cut)
+First, the AI-tells pass. If the `humanizer` skill is available (it may
+be listed as `humanizer:humanizer`), invoke it on the draft in its
+embedded mode, which returns only the final text. Then compare its
+rewrite with your draft. Put back anything it dropped or changed: a fact,
+a number, an identifier in backticks, a bold UI label, fenced code, a
+command, a link target, a `<details>` block, a `<placeholder>`, a heading
+or checklist item the repository's template requires, the opening's
+statement of what the document is, and a subject named again so a
+section stands alone. Take out anything it added that the source does not
+support, such as a new example, number or claim. If `humanizer` is not
+available, use the tells list in
+[references/plain-english.md](references/plain-english.md#tells-to-cut)
 instead.
 
 Then read [references/plain-english.md](references/plain-english.md) and
 read the finished document once for each line:
 
 1. **Grammar.** The grammar list in plain-english.md, sentence by sentence.
-2. **Plain.** Small words from plain-english.md. No emoji. Bold only UI
+2. **Plain.** Small words from plain-english.md, and no tell put back
+   by your edits. No emoji. Bold only UI
    labels and, in a glossary-style list, the term being defined; never a
    sentence.
 3. **Point first.** The title, opening and headings alone tell a reader
