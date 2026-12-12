@@ -1,0 +1,5 @@
+- Added commands: `gh run list --workflow bar-smoke --limit 1`, `gh run rerun <run-id>` and `gh run watch <run-id>` for re-running `bar-smoke`; the notes only said to re-run it. The **Actions** tab's **Re-run all jobs** button does the same.
+- Placeholder left: `<run-id>`, which the reader copies from `gh run list`.
+- Open question: the notes give no way to check the Mac mini's token before deleting the old one. Is there a command to run there, or should the reader wait for the nightly job to pass?
+- Open question: how does the reader tell the old token from the new one in **Settings > API tokens** (name, creation date)?
+- The prerequisites (cloud.busy.app rights, repository secret permission, `gh` signed in) are inferred from the steps, not stated in the notes.

@@ -1,0 +1,2 @@
+- Assumed no PR template: only the fixture was available, so I used the skill's default layout.
+- Open: decision 1 needs the plan owner's answer on shipping without cross-unit (density) merging.

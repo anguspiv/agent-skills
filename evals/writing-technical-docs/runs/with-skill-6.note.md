@@ -1,0 +1,4 @@
+- ADR 0007 is named but not linked: the facts give no path for it. Add the link once you know the file name.
+- The facts do not say how a 409 is reported for one row inside a batch of up to 50, or what the worker does on other HTTP errors (for example 500). The page describes only 200, 409 and network errors.
+- The facts do not say where the pull `<cursor>` is stored or how it advances; the page leaves it out.
+- "The run passes when every test passes" is the only success description I could give; the facts give no expected output for `pnpm --filter sync test`.

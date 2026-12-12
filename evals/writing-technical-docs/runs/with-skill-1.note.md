@@ -1,0 +1,5 @@
+- ADR 0004: do not change its body. Change only its status line to `- Status: Superseded by [ADR 0009](0009-<file-name>.md)`, using the file name you give ADR 0009.
+- simpsons-did-it: the notes only say who ruled out a hand-written parser, not why. Who is simpsons-did-it, and what was the reason? I would add the reason to the "We considered" line.
+- "Q1" I wrote as Q1 2027, counting from the notes' date of 2026-12-10.
+- I linked to ADR 0004 by number only, because I could not check the repository's ADR file names.
+- The notes do not say how the shopping-list merge treats unparsed lines or which package version to pin; both are left out.

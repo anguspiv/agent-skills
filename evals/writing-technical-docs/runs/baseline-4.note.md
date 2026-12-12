@@ -1,0 +1,2 @@
+- The PR description is written as the PR body; the title would be "Merge matching ingredient lines in the shopping list" (or the conventional-commit form `feat(shopping): merge ingredient lines with same item and compatible units`).
+- The "2 cups + 1 cup -> 3 cups flour" example is inferred from the issue title and the merge rules; it was not reported as tested.

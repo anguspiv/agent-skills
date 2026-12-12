@@ -1,0 +1,6 @@
+- Skills loaded: `i-have-adhd` (read `~/.claude/skills/i-have-adhd/SKILL.md`), `caveman` (read its `SKILL.md` under `~/.claude/plugins/synced/.../skills/caveman/`), `humanizer` (invoked as `humanizer:humanizer`, embedded mode). `angusp-voice` is not installed.
+- Placeholder kept from the source: `<cursor>` in `GET /api/changes?since=<cursor>`.
+- Fact added: "an edit lands in both tables or in neither", from Dexie transactions being atomic.
+- Open question: where ADR 0007 lives, so the page can link it.
+- Open question: "no sync server" next to `POST /api/mutations` and `GET /api/changes` may confuse a newcomer. What does "no sync server" mean here (no separate sync service, only the app API)?
+- Open question: where the pull cursor is stored, and what a passing `pnpm --filter sync test` run prints.

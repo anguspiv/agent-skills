@@ -117,15 +117,16 @@ with evidence in details blocks. Builds on Anthropic's `deep-research` with
 Triggers: "research", "compare options", "what's the state of", "find prior
 art", "survey the ecosystem".
 
-## writing-technical-docs — status: idea · [#9](https://github.com/anguspiv/agent-skills/issues/9)
+## writing-technical-docs — status: tested · [#9](https://github.com/anguspiv/agent-skills/issues/9)
 
 READMEs, ADRs, specs, runbooks, API docs. Which doc type fits, the skeleton
 for each, what goes above the fold, when a diagram earns its place. The ADR
 rules from recipe-box (append-only, new ADR to supersede, only when there
-was a real alternative). Builds on `angusp-voice` and superpowers
-`doc-coauthoring`.
+was a real alternative). Loads `i-have-adhd`, `caveman` and `humanizer`
+when they are installed, with short fallback lists when they are not, and
+`angusp-voice` when writing on Angus's behalf.
 
-Triggers: "write the README", "document this", "ADR for", "spec out", "write
+Triggers: "write the README", "document this", "ADR for", "spec this out", "design doc", "write
 a runbook".
 
 ## project-diary — status: idea · [#5](https://github.com/anguspiv/agent-skills/issues/5)

@@ -1,0 +1,4 @@
+- Skills loaded: `i-have-adhd` (read `~/.claude/skills/i-have-adhd/SKILL.md`), `caveman` (read its `SKILL.md` under `~/.claude/plugins/synced/.../skills/caveman/`), `humanizer` (invoked as `humanizer:humanizer`, embedded mode). `angusp-voice` is not installed.
+- No repository was available, so I could not check for a PR template; the body uses the skill's default shape.
+- No placeholders, and no commands or facts added.
+- Open question: whether the 312 passing tests include the 14 new merge cases; the notes give both numbers separately.

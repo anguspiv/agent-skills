@@ -1,0 +1,4 @@
+- The facts don't say whether `BarError` is exported from the package. The error example imports it; please confirm, or drop the `instanceof` check.
+- The Wi-Fi example IP (192.168.1.50) and token are placeholders.
+- `status` on `BarError` may be absent for 'unreachable' (no HTTP response); the facts don't say, so the README doesn't claim either way.
+- No LICENSE file name or copyright holder was given; the License section just says MIT.

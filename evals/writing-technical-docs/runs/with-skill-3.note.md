@@ -1,0 +1,5 @@
+- Placeholder left: `<index-name>` in the `CREATE INDEX CONCURRENTLY` command; the notes give no name or migration number for the new index.
+- Added: the SQL command, the rule that `CREATE INDEX CONCURRENTLY` cannot run inside a transaction, and the `pg_stat_user_indexes` (`idx_scan`) check. These are standard Postgres, but none of them is in the notes.
+- Assumed: the year 2026 for "Dec 9-11", from today's date.
+- Open: the notes do not give the percentile or request count of the staging runs (41 ms, 22 ms), or the size of the "small accounts". The table compares production before with staging after.
+- Open: no file name was given under `docs/reports/`.

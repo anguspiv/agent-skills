@@ -1,0 +1,3 @@
+Owner's notes, Dec 10:
+
+We're doing scaling and shopping lists in Q1 so free-text ingredients (ADR 0004) have to go. Decision: store ingredients as structured {quantity, unit, item, note} plus keep the original line as `raw` so nothing is ever lost. Parse with the `recipe-ingredient-parser-v3` npm package; anything it can't parse keeps quantity/unit null and the whole line in `item`. Migration: backfill all existing rows by running the parser, keep raw. We considered a hand-written parser (no, simpsons-did-it said use the package) and an LLM parse at import (too slow and costs money per import, and non-deterministic). Next ADR number is 0009. Write the ADR and tell me what to do with 0004. ADRs are append-only in this repo.
