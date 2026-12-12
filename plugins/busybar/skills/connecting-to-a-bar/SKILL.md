@@ -3,7 +3,7 @@ name: connecting-to-a-bar
 description: Use before any work that touches a BUSY Bar, the desk display from busy.app. Finding it over USB, Wi-Fi or BUSY Bar Emulator, authenticating to its local HTTP API or the busy.app cloud API, reading its firmware version, and getting the API spec for that version. Trigger on "BUSY Bar", "busybar", "my bar", "is my bar connected", "show X on the bar", "make a bar app", a token from cloud.busy.app, 10.0.4.20, 127.0.0.1:8640, BUSYBAR_TOKEN, @busy-app/* or busylib. Every other busybar skill assumes this one ran first.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
   author: anguspiv
 ---
 
