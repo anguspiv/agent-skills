@@ -1,0 +1,23 @@
+name: TEMP verify Claude token
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify-token:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Secret is set
+        env:
+          T: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          if [ -z "$T" ]; then echo "::error::CLAUDE_CODE_OAUTH_TOKEN is empty or missing"; exit 1; fi
+          echo "length=${#T} prefix=${T:0:10}"
+      - name: Token authenticates
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          out=$(npx -y @anthropic-ai/claude-code@latest -p "Reply with exactly: TOKEN_OK" --max-turns 1 2>&1) || { echo "::error::claude failed: $out"; exit 1; }
+          echo "$out"
+          echo "$out" | grep -q TOKEN_OK || { echo "::error::unexpected output"; exit 1; }
