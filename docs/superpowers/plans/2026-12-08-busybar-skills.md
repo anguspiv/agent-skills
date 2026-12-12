@@ -407,6 +407,10 @@ Commit scope `refactor` or `ci`, so no skill version bumps.
 
 ### Stage 2: BUSY Bar skills, in order
 
+The next stage, with eval outlines and one change (app management becomes
+its own skill, `managing-bar-apps`), is in
+[2026-12-11-busybar-next-skills.md](2026-12-11-busybar-next-skills.md).
+
 1. `connecting-to-a-bar`: every other skill depends on it.
 2. `controlling-a-bar`: the biggest gap; nothing upstream covers it.
 3. `maintaining-a-bar`: shares skill 2's fixtures.
