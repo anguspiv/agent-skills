@@ -80,8 +80,14 @@ graded blind against the round 3 with-skill documents:
 [grades-loaded.md](grades-loaded.md), where 2-A, 4-B and 6-B are the
 loaded runs. Scores: eval 2 11/12 both, eval 4 13/13 both, eval 6 12/13
 loaded against 11/13, so 36/38 against 35/38. As in round 4, a one-point
-gap is within grader noise; loading the skills neither clearly helped nor
-hurt. Both eval 2 runs add `gh run` commands the notes do not contain.
+gap is within grader noise, so on these three types loading the skills
+neither clearly helped nor hurt. The comparison mixes all three loaded
+skills against none, and it skips ADRs, READMEs and reports. Both eval 2
+runs add `gh run` commands the notes do not contain. After grading, the
+skill gained a rule that the type's skeleton wins over a loaded rule,
+narrowed which `i-have-adhd` rules apply, made the local word table
+always apply, and stopped loading skill files from the repository being
+documented; those changes are untested.
 
 **Known gaps.**
 - U5 (faithfulness) fails on six of nine with-skill documents: small

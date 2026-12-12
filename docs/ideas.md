@@ -122,9 +122,9 @@ art", "survey the ecosystem".
 READMEs, ADRs, specs, runbooks, API docs. Which doc type fits, the skeleton
 for each, what goes above the fold, when a diagram earns its place. The ADR
 rules from recipe-box (append-only, new ADR to supersede, only when there
-was a real alternative). Loads `i-have-adhd`, `caveman`, `humanizer` and
-`angusp-voice` when they are installed, with short fallback lists when
-they are not.
+was a real alternative). Loads `i-have-adhd`, `caveman` and `humanizer`
+when they are installed, with short fallback lists when they are not, and
+`angusp-voice` when writing on Angus's behalf.
 
 Triggers: "write the README", "document this", "ADR for", "spec this out", "design doc", "write
 a runbook".

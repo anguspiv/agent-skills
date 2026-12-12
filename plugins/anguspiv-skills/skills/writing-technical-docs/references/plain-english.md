@@ -3,17 +3,22 @@
 Use this list in the final read of every document.
 
 SKILL.md loads `i-have-adhd`, `caveman`, `humanizer` and `angusp-voice`
-when they are installed. The lists below are the fallback for each one
-that is not: the small-word table stands in for `caveman`, the
-[tells list](#tells-to-cut) for `humanizer`, and the
-[last check](#last-check) for the pre-send check of `i-have-adhd`. The
-grammar list applies either way, because none of those skills checks
+when they are installed. What stands in when one is not:
+
+- `caveman`: nothing is lost; the small-word table below always applies.
+- `humanizer`: the [tells list](#tells-to-cut).
+- `i-have-adhd`: the one-action-per-step and point-first rules in SKILL.md,
+  the hedge and idiom items of the tells list, and the
+  [last check](#last-check).
+- `angusp-voice`: no fallback; it only adds Angus's own voice.
+
+The grammar list applies either way, because none of those skills checks
 grammar.
 
 ## Small words
 
-Use this table only when `caveman` is not installed. Swap the long word
-when a short one means the same thing.
+Swap the long word when a short one means the same thing. When `caveman`
+is loaded, add its table to this one.
 
 | instead of | write |
 | --- | --- |
