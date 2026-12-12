@@ -22,7 +22,7 @@ document that any person or agent can read and act on:
 
 ## Results
 
-Round 3, on the final skill. Nine scenarios; evals 0 to 7 shaped the
+Round 3. Nine scenarios; evals 0 to 7 shaped the
 skill, and eval 8 (a PR body that must fill a repository's template) was
 written after the skill was frozen and run once. Scores count each eval's
 assertions plus U1-U6.
@@ -40,8 +40,9 @@ assertions plus U1-U6.
 | 8 PR description from a template (held out) | 11/13 | 11/13 |
 | **overall** | **76/109** | **95/109** |
 
-**What the skill changes.** The baselines already write clean, accurate
-prose; grammar errors were rare on both sides. The gain is the point first
+**What the skill changes.** Grammar errors were rare on both sides. Both
+sides add small unmarked inferences: U5 fails on all nine baseline
+documents and on six of nine with the skill. The gain is the point first
 (an ADR's decision, a report's cause and fix, an explainer's model, before
 any heading), the decision as one complete sentence, house shapes (one
 action per step, decisions with defaults, files folded away), and fewer
@@ -50,19 +51,25 @@ unmarked guesses.
 **On the held-out eval it ties.** Both runs filled the template correctly.
 The with-skill run ticked "I updated the docs" for a change with no docs,
 explaining why in the same line; the baseline left it unticked. After
-grading, `references/pr-description.md` gained one line on ticking only
-true items. That line has not been tested.
+grading, `references/pr-description.md` gained lines on ticking only true
+items and adding nothing outside the template, and `references/adr.md`
+changed its opening-sentence and date rules. Those changes are untested,
+and eval 8 can no longer count as held out.
 
 **Known gaps.**
-- U5 (faithfulness) still fails on several with-skill documents: small
-  unmarked inferences remain.
+- U5 (faithfulness) fails on six of nine with-skill documents: small
+  unmarked inferences remain. Two of those (evals 0 and 3) are dates the
+  skill told the writer to fill in and flag in the hand-off note, which U5
+  does not read.
+- U3 rewarded an ADR sentence before Context even where the fixture listed
+  only section names; the ADR rule now forbids that, untested.
 - U4 fails on both sides in several evals: names from the source (an
   internal tool, a teammate) pass through unexplained.
-- Eval 7: neither side puts a sentence before its flow list, and the
-  with-skill opening misses why `npx skills` users differ.
+- Eval 7: neither side puts a sentence before its flow list.
 - Earlier rounds put this skill's examples close to the fixtures' answers;
   the adversarial review caught it and round 3 uses neutral examples, but
   evals 0 to 7 still shaped the rules, so only eval 8 is out of sample.
+- The look-up-first rule was never exercised: no run had a repository.
 - Triggering was not tested: every run was told to follow the skill.
 
 **History.** Round 1 (60/83 vs 75/83) and round 2 (65/96 vs 88/96) are

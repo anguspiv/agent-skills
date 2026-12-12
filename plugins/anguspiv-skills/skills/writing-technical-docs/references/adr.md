@@ -15,9 +15,10 @@ needs no ADR.
   status line, `Superseded by [ADR NNNN](NNNN-title.md)`, unless the
   repository records supersession some other way. Tell the requester this
   in the hand-off note when you write a superseding ADR.
-- The decision comes first. Where the repository's format allows a line of
-  prose before Context, one sentence there states the decision. Either way,
-  the first sentence of the Decision section names every part of the
+- The decision comes first. When the repository's existing ADRs or template
+  have a line of prose before Context, one sentence there states the
+  decision; a bare list of section names does not count. Either way, the
+  first sentence of the Decision section names every part of the
   choice, in the active voice: "We cache sessions in Redis with a 24-hour
   expiry and evict on logout."
 - Every rejected option gets a line with the reason it lost, as the source
@@ -31,8 +32,8 @@ needs no ADR.
   decision forces.
 - When to revisit: the condition that would make this decision wrong, when
   the source names one.
-- Date: the date the decision was made, from the source or `git log`; if
-  neither has it, today's date, noted in the hand-off.
+- Date: the date the decision was made, from the source or `git log`;
+  otherwise the date the ADR is written.
 
 ## Skeleton
 

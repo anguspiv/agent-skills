@@ -11,7 +11,9 @@ Look for `.github/pull_request_template.md`, `.github/PULL_REQUEST_TEMPLATE/`,
 `docs/pull_request_template.md` or `.gitlab/merge_request_templates/`. When
 one exists, fill every section it has, in its order, with its headings and
 checklists. Put the two opening sentences at the start of its first
-section, and fit the rules below inside its sections. Leave no template
+section, and fit the rules below inside its sections. Add nothing outside
+the template's sections: no extra headings, details blocks or sign-off
+lines. Leave no template
 comment or placeholder behind. Tick a checklist item only when it is true
 of this change; leave an item that does not apply unticked, with a few
 words on why.
@@ -30,7 +32,7 @@ Closes #<N>
 
 ## What to check
 
-- <A behaviour rule the reviewer should confirm, with an example of each
+- <A behavior rule the reviewer should confirm, with an example of each
   edge.>
 
 ## Verified
@@ -57,7 +59,7 @@ Closes #<N>
   marker for PR bodies.
 - Every deviation from the plan or issue is a question with a default under
   Decide. When there is none, write "Nothing to decide." in its place.
-- Behaviour rules state each edge with a concrete example from the change:
+- Behavior rules state each edge with a concrete example from the change:
   "a trailing slash is stripped; a double slash is kept".
 - Verified gives each check's result exactly as the run reported it
   ("48 passed", not a total you did not see). Commands go in `<details>`.

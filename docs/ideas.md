@@ -126,7 +126,7 @@ was a real alternative). Stands alone; borrows rules from `i-have-adhd`,
 `caveman` and `humanizer`, and works with `angusp-voice` when both are
 installed.
 
-Triggers: "write the README", "document this", "ADR for", "spec out", "write
+Triggers: "write the README", "document this", "ADR for", "spec this out", "design doc", "write
 a runbook".
 
 ## project-diary — status: idea · [#5](https://github.com/anguspiv/agent-skills/issues/5)
