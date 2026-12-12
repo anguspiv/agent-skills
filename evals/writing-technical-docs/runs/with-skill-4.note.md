@@ -1,0 +1,3 @@
+- No repository was available, so I could not check for a PR template. If `.github/pull_request_template.md` exists, the body should be moved into its sections.
+- Open: there is no issue for the per-ingredient density table that "merge all flour" would need. Decision 1 does not link one.
+- The notes do not say whether the 14 merge cases are counted in the 312 passing tests. The PR lists them separately.

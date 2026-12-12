@@ -1,0 +1,4 @@
+- Placeholders left: `<bar-ip-address>` and `<token>` in the Wi-Fi example.
+- Added: the `npm install` and `yarn add` commands. The facts only say "also npm/yarn".
+- Assumed: the emulator host is passed as `host: '127.0.0.1:8640'` with the port included. The facts do not show a separate port option.
+- Open: whether the emulator needs a token, the types and values of the `color` and `scroll` options, what `clear()` and `brightness()` return, and which methods throw which `BarError` codes. The README leaves these out instead of guessing.

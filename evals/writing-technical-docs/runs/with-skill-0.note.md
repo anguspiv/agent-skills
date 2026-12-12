@@ -1,0 +1,3 @@
+- Date: the thread runs Dec 3 to 5 and does not say which day the decision was made; I used 2026-12-05, the last day. Change it if the decision came earlier.
+- Zero's status: Priya said it was alpha "as of last month", which I wrote as November 2026, counting from the thread's dates.
+- File name: I did not have the repository, so I could not check the ADR file name pattern; name the file to match ADRs 0001 to 0006.

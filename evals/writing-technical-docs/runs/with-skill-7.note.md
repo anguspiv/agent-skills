@@ -1,0 +1,4 @@
+- I described release-please as "a GitHub Action that turns conventional commits into versioned release PRs, tags and changelogs"; the facts name it but do not describe it.
+- "Other types do not open a release PR" is inferred from "releasable commits (feat, fix, or a breaking change)"; confirm that types like `docs` or `chore` are not configured as releasable.
+- The facts do not say whether the `metadata.version` bump belongs in the contributor's PR or elsewhere; the page tells contributors to bump it in their PR. Confirm.
+- The facts do not say who may merge the release PR or approve its CI runs; the page leaves that out.
