@@ -1,89 +1,45 @@
-# Recipe search is slow: no index matches the search query
+# Recipe search: slow on large accounts because no index matches the query
 
-Search is slow for large accounts because the search query scans the whole
-`recipes` table: no index matches the expression it filters on. Adding a GIN
-index on that expression cut the 1,412-recipe account from 2.9 s to 41 ms on
-a staging copy. We recommend adding the index in production with
-`CREATE INDEX CONCURRENTLY`.
+Search on `/api/search` scans every row of `recipes` because no index matches its full-text expression, so an account with 1,412 recipes waits 2.9 s (p50) for results. Adding a GIN index on `to_tsvector('english', title || ' ' || body)` brought the same search down to 41 ms on a staging copy with the same data. We recommend building that index on production with `CREATE INDEX CONCURRENTLY`.
 
-Status: the index was tested on a staging copy with the same data only.
-Nothing has changed in production, and the frontend has no debounce yet.
+Status: the index is tested on staging only. Production has no new index and the web frontend has no debounce.
 
 ## Decisions
 
-1. Add the new search index in production? Recommended: yes, with
-   `CREATE INDEX CONCURRENTLY`, because the index removes the full table
-   scan and made small accounts faster too, 180 ms to 22 ms. A plain
-   `CREATE INDEX` locks the `recipes` table for writes while it builds (38 s
-   on staging); the concurrent build took about 2 minutes on staging and
-   took no lock. The index adds 210 MB next to a 1.1 GB table.
+1. Add the GIN index to production? Default: yes, built with `CREATE INDEX CONCURRENTLY`, because it does not lock `recipes` for writes. Risk: the index adds 210 MB of disk, and `CREATE INDEX CONCURRENTLY` cannot run inside a transaction, so the migration must run it outside one.
 
    ```sql
    CREATE INDEX CONCURRENTLY <index-name>
      ON recipes USING GIN (to_tsvector('english', title || ' ' || body));
    ```
 
-2. Drop the old `simple` index from migration 0031? Recommended: no, keep
-   it for now, because admin search in `apps/admin/src/search.ts` uses it.
-   A grep found only that one use.
-3. Add a debounce to the search box? Recommended: yes, as a separate change
-   after the index, because the frontend sends a search on every keystroke,
-   6 to 8 requests for each query typed. Its effect on load is not
-   measured yet.
+2. Keep the existing GIN index on `to_tsvector('simple', title)` from migration 0031? Default: yes, because admin search in `apps/admin/src/search.ts` uses it. A grep found that one use; other uses outside the repository are not ruled out.
+
+3. Debounce search in the frontend? Default: yes, as a separate change, because the frontend sends a request on every keystroke, 6 to 8 requests per query typed. The effect on load and response time is not measured.
 
 ## Findings
 
-Production search on `/api/search?q=chicken` is about 16 times slower for
-the 1,412-recipe account than for small accounts.
+The public search query filters on `to_tsvector('english', title || ' ' || body) @@ query`. `EXPLAIN ANALYZE` shows a sequential scan on `recipes` with that filter. The only full-text index, from migration 0031, is on `to_tsvector('simple', title)`. Postgres does not use it because the text search configuration (`simple` against `english`) and the columns differ.
 
-| Account | Production p50, no new index | Staging copy, with new index |
+Search for `q=chicken`:
+
+| account | before, production (p50) | after, staging with the new index |
 | --- | --- | --- |
 | 1,412 recipes | 2.9 s | 41 ms |
-| Small accounts | 180 ms | 22 ms |
+| small accounts | 180 ms | 22 ms |
 
-Production figures are k6 p50 over 20 requests per account.
-
-`EXPLAIN ANALYZE` on the search query shows a sequential scan on `recipes`
-with the filter `to_tsvector('english', title || ' ' || body) @@ query`.
-The table has one GIN index, from migration 0031, but it is on
-`to_tsvector('simple', title)`. The query uses the `english` text search
-configuration and both columns, so Postgres cannot use that index.
-
-| Index build on the staging copy | Time | Write lock on `recipes` |
+| index build on staging | time | write lock on `recipes` |
 | --- | --- | --- |
 | `CREATE INDEX` | 38 s | yes |
 | `CREATE INDEX CONCURRENTLY` | about 2 min | no |
 
 ## Not yet known
 
-- How long the concurrent build takes in production. The staging copy has
-  the same data and took about 2 minutes; watch the production run to
-  confirm.
-- How much load the missing debounce adds. Compare request count and p50
-  with and without a debounce.
-- Whether anything besides admin search uses the old `simple` index.
-  Check its usage statistics in production before dropping it.
+- Build time on production: staging timings may not match. A concurrent build on a staging copy under production-like write load would show it.
+- How many recipes the "small accounts" had: the notes do not record it. Re-running k6 against named accounts would fix this.
+- What the keystroke requests cost: measure request count and p50 with and without a debounce.
+- Whether anything outside this repository uses the `simple` index: check `pg_stat_user_indexes` (`idx_scan`) on production over a few days.
 
 ## Method
 
-The investigation ran from December 9 to 11, after a user with 1,412 recipes
-reported that search takes "forever".
-
-- Load: k6 against production `/api/search?q=chicken`, as above.
-- Query plan: `EXPLAIN ANALYZE` on the search query.
-- Fix test: the GIN index above on a staging copy, then the same search.
-- Other uses of the old index: a grep of the repository.
-
-<!-- note to requester -->
-
-- `<index-name>` is a placeholder; pick a name that fits the migration
-  naming in the repository. The SQL is built from the index expression in
-  the notes, not copied from a tested command.
-- The notes give no percentile or request count for the staging runs, and
-  do not say whether the 2.9 s "before" figure was measured on staging or
-  carried over from production. Confirm before sharing the table.
-- The notes do not say where `EXPLAIN ANALYZE` ran, so the Method section
-  leaves it unstated. "Check the query statistics" for the old index is a
-  suggestion of mine, not from the notes.
-- Added fact: `CREATE INDEX CONCURRENTLY` cannot run inside a transaction,
-  so check that the migration tool does not wrap it in one.
+Investigated 2026-12-09 to 2026-12-11 after a user with 1,412 recipes reported slow search. Production timings are p50 of 20 requests per account to `/api/search?q=chicken`, sent with k6. The query plan came from `EXPLAIN ANALYZE`. The index was then added to a staging copy with the same data and the search re-timed; the notes do not record the percentile or request count of the staging runs.

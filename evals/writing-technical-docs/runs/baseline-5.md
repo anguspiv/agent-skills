@@ -1,20 +1,15 @@
 # @angusp/busylib-mini
 
-A small TypeScript client for the BUSY Bar local HTTP API. Show text on the bar, clear it, set the brightness and read the bar's status.
+A small TypeScript client for the BUSY Bar local HTTP API.
 
-```ts
-import { Bar } from '@angusp/busylib-mini';
+Use it to show text on a BUSY Bar, clear it, set its brightness and read its status, from Node or a browser.
 
-const bar = new Bar({ host: '10.0.4.20' });
-await bar.text('In a meeting');
-```
-
-This project is not affiliated with busy.app.
+This package is not affiliated with busy.app.
 
 ## Requirements
 
-- Node.js 20 or later, or any browser with `fetch`
-- BUSY Bar firmware 1.4 or later (see [Firmware support](#firmware-support))
+- Node 20 or later, or any browser with `fetch`.
+- BUSY Bar firmware 1.4 or later. On older firmware, `status()` works but the options for `text()` do not.
 
 ## Install
 
@@ -29,9 +24,20 @@ npm install @angusp/busylib-mini
 yarn add @angusp/busylib-mini
 ```
 
-## Connect to a bar
+## Quick start
 
-Pass the bar's address as `host`. The address depends on how you connect:
+With the bar connected over USB:
+
+```ts
+import { Bar } from '@angusp/busylib-mini';
+
+const bar = new Bar({ host: '10.0.4.20' });
+await bar.text('In a meeting');
+```
+
+## Connecting to the bar
+
+The `host` you pass depends on how you reach the bar.
 
 | Connection | Host | Token |
 | --- | --- | --- |
@@ -39,87 +45,50 @@ Pass the bar's address as `host`. The address depends on how you connect:
 | Emulator | `127.0.0.1:8640` | Not needed |
 | Wi-Fi | The IP shown on the bar's settings screen | Required |
 
-### USB
+### Over Wi-Fi
 
-The local API over USB needs no token:
-
-```ts
-const bar = new Bar({ host: '10.0.4.20' });
-```
-
-### Wi-Fi
-
-Over Wi-Fi the bar requires a token. Get it from the bar's **Settings > Access** screen, and get the IP address from the bar's settings screen:
+Over Wi-Fi, the bar requires a token. Get it from the bar's **Settings > Access** screen and pass it with the host:
 
 ```ts
 const bar = new Bar({ host: '192.168.1.50', token: 'your-token' });
 ```
 
-Replace `192.168.1.50` and `your-token` with the values from your bar.
-
-### Emulator
-
-```ts
-const bar = new Bar({ host: '127.0.0.1:8640' });
-```
+Replace `192.168.1.50` with the IP from the bar's settings screen.
 
 ## API
 
-### `text(message, options?)`
+### `new Bar({ host, token? })`
 
-Shows `message` on the bar.
+Creates a client for one bar. `token` is only needed over Wi-Fi.
 
-| Option | Description |
-| --- | --- |
-| `color` | Text color. Optional. |
-| `scroll` | Scroll the text. Optional. |
+### `bar.text(message, { color?, scroll? })`
 
-```ts
-await bar.text('In a meeting');
-```
+Shows `message` on the bar. The `color` and `scroll` options need firmware 1.4 or later.
 
-### `clear()`
+### `bar.clear()`
 
 Clears the display.
 
-```ts
-await bar.clear();
-```
+### `bar.brightness(level)`
 
-### `brightness(level)`
+Sets the brightness. `level` is a number from 0 to 100.
 
-Sets the display brightness. `level` is a number from 0 to 100.
+### `bar.status()`
 
-```ts
-await bar.brightness(60);
-```
-
-### `status()`
-
-Returns information about the bar:
-
-| Field | Description |
-| --- | --- |
-| `firmware` | Firmware version |
-| `battery` | Battery level. Not always present. |
-| `name` | The bar's name |
+Returns the bar's status:
 
 ```ts
-const { firmware, name } = await bar.status();
+{ firmware, battery?, name }
 ```
+
+`battery` is optional and may be missing.
 
 ## Errors
 
-Failed calls throw a `BarError` with two properties:
+Methods throw a `BarError` when a request fails. It has two properties:
 
-- `status`: the HTTP status code
-- `code`: one of the values below
-
-| `code` | Meaning |
-| --- | --- |
-| `unauthorized` | The bar rejected the request. Over Wi-Fi, check the token. |
-| `unreachable` | The bar could not be reached. Check `host` and the connection. |
-| `bad_request` | The bar rejected the request as invalid. |
+- `status`: the HTTP status code.
+- `code`: one of `'unauthorized'`, `'unreachable'` or `'bad_request'`.
 
 ```ts
 import { Bar, BarError } from '@angusp/busylib-mini';
@@ -128,16 +97,11 @@ try {
   await bar.text('In a meeting');
 } catch (err) {
   if (err instanceof BarError && err.code === 'unauthorized') {
-    console.error('Check the token from Settings > Access');
-  } else {
-    throw err;
+    // Over Wi-Fi: check the token from Settings > Access.
   }
+  throw err;
 }
 ```
-
-## Firmware support
-
-This library requires firmware 1.4 or later. On older firmware, `status()` still works, but the `text()` options (`color` and `scroll`) do not.
 
 ## Development
 
@@ -149,7 +113,7 @@ pnpm test
 
 ## Contributing
 
-Open an issue before you send a pull request.
+Please open an issue before you send a pull request.
 
 ## License
 

@@ -1,0 +1,3 @@
+- The facts give no directory for `rsvp.test.ts`, so the file list names it without one.
+- The facts do not name the `apps/web` file that shows the banner or the changeset file name, so the file list gives them only by package.
+- The facts do not say what the "capacity raised" test expects; the PR lists it as a test without stating the behaviour.

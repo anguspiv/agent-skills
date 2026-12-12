@@ -1,25 +1,31 @@
-# Slow recipe search: investigation report
+# Recipe search is slow for large accounts
 
-**Dates investigated:** December 9–11, 2026
-**Audience:** Angus and the recipe-box team
-**Status:** Fix tested on staging only. Nothing has been changed in production.
+**Date:** 2026-12-11
+**Investigated:** 2026-12-09 to 2026-12-11
+**Status:** Cause found and fix tested on staging. Nothing has been changed in production.
 
 ## Summary
 
-Recipe search is slow because the search query has no matching index, so Postgres scans the whole `recipes` table on every search. Adding a GIN index on the expression the query uses made the large account's search about 70 times faster on a staging copy of production data (2.9 s to 41 ms). We need a decision on whether to apply the index in production, and on two related items: the old search index and the missing debounce in the frontend.
+Recipe search is slow for large accounts because the search query cannot use an index. Postgres reads the whole `recipes` table on every search. On a staging copy of production data, adding a GIN index that matches the query brought search for the account that complained (1,412 recipes) from 2.9 s to 41 ms. Small accounts went from 180 ms to 22 ms.
 
-## The complaint
+We need a decision on three things:
 
-A user reported that search takes "forever." Their account has 1,412 recipes.
+1. Whether to add the index in production, and how.
+2. What to do with the old `simple` index from migration 0031.
+3. Whether to debounce search in the frontend.
+
+## Background
+
+A user reported that search takes "forever". Their account has 1,412 recipes.
 
 ## What we measured
 
-We reproduced the problem in production with k6, sending 20 requests per case to `/api/search?q=chicken`:
+We sent 20 requests to `/api/search?q=chicken` in production with k6.
 
 | Account | p50 latency |
 | --- | --- |
 | Small accounts | 180 ms |
-| The reporting account (1,412 recipes) | 2.9 s |
+| Reporting account (1,412 recipes) | 2.9 s |
 
 ## Cause
 
@@ -29,41 +35,34 @@ We reproduced the problem in production with k6, sending 20 requests per case to
 to_tsvector('english', title || ' ' || body) @@ query
 ```
 
-No index exists on that expression. There is a GIN index from migration 0031, but it is on `to_tsvector('simple', title)`. Postgres can't use it for this query because the text search configuration (`simple` versus `english`) and the indexed columns are different.
+No index exists on that expression. A GIN index does exist, from migration 0031, but it is on `to_tsvector('simple', title)`. The search query uses the `english` configuration and also searches `body`, so Postgres cannot use that index.
 
 ## Fix tested on staging
 
-On a staging copy with the same data, we added this index:
-
-```sql
-CREATE INDEX ON recipes USING GIN (to_tsvector('english', title || ' ' || body));
-```
+We added a GIN index on `to_tsvector('english', title || ' ' || body)` on a staging copy with the same data.
 
 | Account | Before | After |
 | --- | --- | --- |
 | Small accounts | 180 ms | 22 ms |
-| The reporting account | 2.9 s | 41 ms |
+| Reporting account | 2.9 s | 41 ms |
 
-Cost of the index on staging:
+What the index costs:
 
-- **Size:** 210 MB, against a table size of 1.1 GB.
-- **Build time with a plain `CREATE INDEX`:** 38 s. The table is locked for writes during the build.
-- **Build time with `CREATE INDEX CONCURRENTLY`:** about 2 minutes, with no write lock.
-
-These timings come from staging. We haven't measured how long the build takes in production.
+- **Size:** 210 MB. The table is 1.1 GB.
+- **Build time:** a plain `CREATE INDEX` took 38 s and blocks writes to `recipes` while it runs. `CREATE INDEX CONCURRENTLY` took about 2 minutes and does not block writes.
 
 ## Other findings
 
-- **No debounce on search input.** The frontend sends a search request on every keystroke, so one typed query produces 6 to 8 requests. We didn't measure how much this adds to the load or to the latency users see.
-- **The old `simple` index has another user.** A code search found one use of it, in admin search (`apps/admin/src/search.ts`). We haven't confirmed that nothing else depends on it.
+- **No debounce in the frontend.** The search box sends a request on every keystroke, which comes to 6 to 8 requests for each query a user types. We did not measure how much this adds to the slowness on its own.
+- **The old `simple` index has one known user.** A search of the code found one use, in admin search (`apps/admin/src/search.ts`). We have not confirmed that nothing else depends on it.
 
 ## Not done
 
-- The new index has not been applied in production.
-- The debounce has not been added.
+- The new index has not been added in production.
+- Debouncing has not been added.
 
 ## Decisions needed
 
-1. **Apply the new index in production?** We recommend `CREATE INDEX CONCURRENTLY`, which avoids the write lock. It took about 2 minutes on staging and adds about 210 MB of storage.
-2. **What to do with the old `simple` index from migration 0031.** Keep it for now, since admin search uses it. Dropping it would need a check of admin search and any other users first.
-3. **Add a debounce to the search input?** This would cut the 6 to 8 requests per typed query to roughly one. Its effect on latency is unmeasured, and it is independent of the index change.
+1. **Add the index in production.** We recommend `CREATE INDEX CONCURRENTLY` so that writes are not blocked. On staging it took about 2 minutes and the index needs about 210 MB of disk.
+2. **The old `simple` index.** Keep it for now. Admin search uses it, and we have not checked for other users. Removing it needs that check first.
+3. **Debounce search input.** This is a separate change that would cut the number of requests per query. It is not needed to fix the slowness, and we have no measurement of what it would save.

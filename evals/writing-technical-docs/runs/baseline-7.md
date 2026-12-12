@@ -1,57 +1,62 @@
 # Releasing
 
-This page explains what happens after your skill change is merged to `main`, and how it reaches users.
-
-In short: merging your PR does not cut a release. release-please collects releasable commits into a release PR. Merging that PR tags each changed plugin and publishes a GitHub Release. Users of `npx skills` are the exception: they get `main` straight away.
+This page explains how a skill change gets from a merged pull request to users. You don't need to run a release by hand: once your PR is merged, release-please does most of the work. What you control is your PR title and the skill's version bump.
 
 ## Before you merge
 
-- **Use a conventional commit title.** PRs are squash-merged, so the PR title becomes the commit on `main`. For example: `feat(scoping-work): add the skill`. release-please reads this title to decide whether to release and which version to bump.
-- **Bump the skill's version.** Each `SKILL.md` has a `metadata.version` that you bump by hand:
+Two things decide whether, and how, your change is released.
 
-  ```sh
-  npm run catalog -- --bump <skill> <patch|minor|major>
-  ```
+**1. Your PR title.** PRs are squash-merged to `main`, so the PR title becomes the commit message. It must be a [conventional commit](https://www.conventionalcommits.org/), for example:
 
-  CI fails if a skill has changed since the last release and its version was not bumped.
+```text
+feat(scoping-work): add the skill
+```
 
-## From merge to release
-
-1. **Your PR is squash-merged to `main`.**
-2. **release-please runs on every push to `main`.** If any plugin has releasable commits (`feat`, `fix`, or a breaking change) since its last tag, release-please opens a release PR named `chore: release main`, or updates it if one is already open. If there are no releasable commits, nothing happens.
-3. **The release PR is merged.** release-please then, for each changed plugin:
-   - tags it as `<plugin>-vX.Y.Z`
-   - writes `plugins/<plugin>/CHANGELOG.md`
-4. **The tag triggers the release workflow.** It attaches these files to the GitHub Release:
-   - `<plugin>-X.Y.Z.zip`, containing the whole plugin
-   - one `.skill` file per skill
-5. **Users pick up the change** through their install channel. See [How users get updates](#how-users-get-updates).
-
-### If the release PR's CI does not run
-
-If the `RELEASE_PLEASE_TOKEN` secret is not set, `github-actions[bot]` opens the release PR. Its CI runs then need to be approved by hand under **Actions** before the PR can merge.
-
-## Version rules
-
-release-please picks each plugin's next version from the commit types since its last tag:
+The type sets the plugin's version bump:
 
 | Commit | Bump | Example |
 | --- | --- | --- |
-| `fix` | patch | 1.2.3 → 1.2.4 |
-| `feat` | minor | 1.2.3 → 1.3.0 |
-| `!` after the type, or a `BREAKING CHANGE` footer | major | 1.2.3 → 2.0.0 |
+| `fix` | patch | 1.4.2 → 1.4.3 |
+| `feat` | minor | 1.4.2 → 1.5.0 |
+| `!` after the type, or a `BREAKING CHANGE:` footer | major | 1.4.2 → 2.0.0 |
 
-Before 1.0.0, a breaking change bumps the minor version instead of the major version (for example, 0.4.1 → 0.5.0).
+Before 1.0.0, a breaking change bumps the minor version instead (0.3.1 → 0.4.0).
 
-The plugin version (from the tag) is separate from each skill's `metadata.version`, which you bump by hand. See [Before you merge](#before-you-merge).
+Other types, such as `docs` or `chore`, are not releasable. They don't start a release on their own.
 
-## How users get updates
+**2. The skill's `metadata.version`.** Each `SKILL.md` has its own `metadata.version`, separate from the plugin version. Bump it by hand:
 
-| Channel | Command | What the user gets | When the user gets your change |
+```sh
+npm run catalog -- --bump <skill> <patch|minor|major>
+```
+
+CI fails if a skill has changed since the last release and its `metadata.version` hasn't been bumped.
+
+## What happens after you merge
+
+1. **Your PR is squash-merged to `main`.**
+2. **release-please runs on the push.** If any plugin has releasable commits (`feat`, `fix`, or a breaking change) since its last tag, release-please opens a release PR named `chore: release main`, or updates the one already open. If there are none, nothing happens. Several merged PRs can collect in one release PR.
+3. **A maintainer merges the release PR.** release-please then, for each changed plugin:
+   - tags it as `<plugin>-vX.Y.Z`
+   - writes `plugins/<plugin>/CHANGELOG.md`
+4. **The tag starts the release workflow.** It attaches these files to the GitHub Release:
+   - `<plugin>-X.Y.Z.zip`, the whole plugin
+   - one `.skill` file per skill
+5. **Users pick up the change** through one of the install channels below.
+
+### If the release PR's CI doesn't run
+
+If the repository has no `RELEASE_PLEASE_TOKEN` secret, the release PR is opened by `github-actions[bot]`. GitHub doesn't run CI on its own for PRs from that account. Someone with access must approve the waiting runs under the **Actions** tab before the release PR can be merged.
+
+## How users get the change
+
+How soon a user sees your change depends on how they installed it.
+
+| Channel | Install command | Gets | Updates when |
 | --- | --- | --- | --- |
-| Claude Code marketplace | `claude plugin install anguspiv-skills@anguspiv-skills` | The whole plugin | After a release tag, when the user runs `claude plugin update` |
-| skills.sh | `npx skills add anguspiv/agent-skills` | The skills they choose | Tracks `main`, so as soon as your PR merges, once the user re-runs the command. No release needed. |
-| Release asset | Download the `.skill` or `.zip` from the GitHub Release | One skill or the whole plugin | When the user downloads it again from a new release |
-| Copy | Copy `plugins/<plugin>/skills/<name>/` into `.claude/skills/` | One skill | Never automatically; the user copies it again by hand |
+| Claude Code marketplace | `claude plugin install anguspiv-skills@anguspiv-skills` | The whole plugin | The user runs `claude plugin update` after a release tag |
+| skills.sh | `npx skills add anguspiv/agent-skills` | The skills they choose | The user re-runs the command. Tracks `main`. |
+| Release asset | Download the `.skill` or `.zip` from the GitHub Release | One skill or the whole plugin | The user downloads again |
+| Copy | Copy `plugins/<plugin>/skills/<name>/` into `.claude/skills/` | One skill | Never. The user copies again by hand. |
 
-Because skills.sh tracks `main`, anything you merge reaches those users without waiting for a release.
+skills.sh users get `main` as soon as your PR merges, without waiting for a release. Everyone else waits for the release tag, and then for their own update.

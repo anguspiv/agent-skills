@@ -1,27 +1,29 @@
 # How-tos and runbooks
 
 A how-to gets one reader through one task. A runbook is a how-to for an
-operator under pressure, usually during an incident or a scheduled chore.
-Both are followed literally by people and agents, so every step must be
-safe to run in the order written.
+operator under pressure, during an incident or a scheduled chore. People
+and agents both follow them literally, so every step must be safe to run
+in the order written.
 
 ## Rules
 
-- **Title is the task**, verb first: "Rotate the BUSY Bar API token".
-- **Why and when in two sentences at most**, then stop. Background belongs
+- The title is the task, verb first: "Restore the database from a
+  snapshot".
+- Say when and why in two sentences at most, then stop. Background belongs
   in an explanation document; link it.
-- **Prerequisites as a list** before step 1: access, tools, where to run.
-- **Numbered steps, one action each.** A step that needs two commands is
-  two steps.
-- **Safe order.** When a step cannot be undone (deleting, revoking,
-  dropping, sending), put every check before it and say in that step what
-  must be true first.
-- **Every check says what success looks like** (the exact output to
-  expect) and what to do if it fails. Say what a failure means only when
-  the source says so; otherwise name what to check.
-- **Never put a secret on the command line** or in shell history; use the
+- List prerequisites before step 1: access, tools, where to run.
+- Number the steps, one action each. A step that needs two commands, or
+  "do X, then Y", is two steps.
+- Order the steps safely. When a step deletes, revokes, overwrites or
+  sends something, put every check before it, and say in that step what
+  must be true first. Say that a step cannot be undone only when the
+  source says so.
+- Every check says what success looks like (the exact output to expect)
+  and what to do if it fails. Say what a failure means only when the
+  source says so; otherwise name what to check.
+- Never put a secret on the command line or in shell history; use the
   tool's prompt or an editor, and say why in one clause.
-- **End with how the reader knows they are done**, and when the task comes
+- End with how the reader knows they are done, and when the task comes
   round again, if it recurs.
 
 ## Skeleton
@@ -30,7 +32,7 @@ safe to run in the order written.
 # <Verb> <thing>
 
 <When and why, two sentences at most. The one rule that matters, if there
-is one: "Add the new token everywhere before deleting the old one.">
+is one, such as "Take the new snapshot before you drop the old database.">
 
 ## Before you start
 
@@ -44,7 +46,7 @@ is one: "Add the new token everywhere before deleting the old one.">
    <command>
    ```
 
-   <Expected output. What a failure means and what to do.>
+   <Expected output. What to check if it differs.>
 
 2. ...
 
@@ -53,6 +55,6 @@ is one: "Add the new token everywhere before deleting the old one.">
 <The observable result.>
 ```
 
-Use one `## Steps` list, or one heading per phase when the task has
-distinct phases with several steps each. Budget: 500 words, not counting
-code blocks.
+Use one Steps list, or one heading per phase when the task has distinct
+phases with several steps each. Budget: 500 words, not counting code
+blocks.

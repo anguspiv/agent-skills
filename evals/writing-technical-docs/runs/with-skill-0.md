@@ -1,38 +1,31 @@
-# ADR 0007: Store offline edits in IndexedDB through Dexie with a mutation queue
+# ADR 0007: Cache recipes in IndexedDB for offline mode
 
 - Status: Accepted
-- Date: <YYYY-MM-DD>
+- Date: 2026-12-05
 
-Recipe Box will work offline by keeping each user's recipes in the browser's IndexedDB through Dexie. A mutation queue sends offline edits to the API when the network returns, and conflicts resolve per field by last write wins. No new server is added.
+We keep an offline copy of each user's recipes in the browser with IndexedDB and our own sync queue, because it needs no new server and recipe edits rarely conflict.
 
 ## Context
 
-The web app talks straight to Postgres through the API, so with no network there is no app. Offline mode keeps coming up. Recipes are edited by one person at a time, so conflicting edits are rare. The biggest user has about 1,400 recipes, about 6 MB of JSON without images.
+Offline mode keeps coming up as a request. The web app reads and writes Postgres through the API, so the app does not work without a network. The biggest user has about 1,400 recipes, about 6 MB of JSON without images. Recipes are edited by one person at a time, so conflicting edits are rare.
 
 We considered:
 
-- **wa-sqlite in the browser, synced with ElectricSQL.** ElectricSQL needs logical replication on Postgres, which our host (Neon free tier) supports. It lost because it adds a second sync server to run.
-- **Replicache.** It is paid past a usage tier.
-- **Zero.** It was still in alpha as of November, and we will not bet the data layer on an alpha.
+- Replicache or Zero: Replicache is paid past a usage tier, and Zero was still in alpha in November 2026. We did not want to build the data layer on an alpha.
+- SQLite in the browser with wa-sqlite, synced by ElectricSQL: ElectricSQL needs logical replication on Postgres, which our Neon free tier supports, but it is a second sync server to run.
 
 ## Decision
 
-We store recipes and offline edits in IndexedDB through Dexie, queue the edits in a mutation queue, and resolve conflicts per field by last write wins, using the server's `updated_at`.
+We cache recipes in IndexedDB through the Dexie library, queue offline changes in a mutation queue, and resolve conflicts with last-write-wins per field using the server's `updated_at`.
 
-- The mutation queue is our own code, not a library.
-- Images stay online-only and are not stored in IndexedDB.
+- Images stay online-only; the offline copy holds recipe JSON only.
+- The API and Postgres stay as they are. No sync server is added.
 
 ## Consequences
 
-- The app reads and edits recipes with no network.
-- No new server to run or pay for.
-- Dexie adds about 30 KB gzipped to the bundle, out of 45 KB of headroom in the bundle budget. About 15 KB of headroom remains.
-- Images do not load offline.
-- Last write wins per field means that when two edits to the same field conflict, the earlier one is lost.
-- We own the mutation queue code and its bugs.
-- Revisit this decision if we add shared household editing. Then several people edit the same recipes, and concurrent edits stop being rare.
-<!-- note to requester -->
-- Date is a placeholder: the thread ran Dec 3-5 with no year, and Angus agreed on the last day. Fill in the acceptance date.
-- File name is not in the thread. I assumed the `0007-<kebab-title>.md` pattern; match the existing ADRs.
-- The thread lists the sections (Title, Status, Date, Context, Decision, Consequences) but not whether Status and Date are lines or headings. Check against ADR 0006.
-- "As of November" for Zero is my reading of Priya's "last month" in a December thread. Confirm the month, or change it to the date checked.
+- The app works offline for reading and editing recipes, without a new server to run.
+- We build and maintain the mutation queue and sync logic ourselves.
+- When two edits to the same field of a recipe conflict, the one with the later server `updated_at` wins and the other is lost.
+- Images are not available offline.
+- Dexie adds about 30 KB gzipped to the bundle, out of 45 KB of headroom in the bundle budget.
+- Revisit this decision if we add shared household editing: then concurrent edits stop being rare, and last-write-wins per field would lose real work.

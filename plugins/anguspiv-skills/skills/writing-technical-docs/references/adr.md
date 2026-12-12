@@ -7,43 +7,42 @@ needs no ADR.
 
 ## Rules
 
-- **Append-only.** Once an ADR is accepted, its body never changes. A
-  reversed or replaced decision gets a new ADR. The old ADR's only edit is
-  its status line: `Superseded by [ADR NNNN](NNNN-title.md)`. Say this to
-  the requester in the hand-off note when you write a superseding ADR.
-- **Next number, repository's format.** Copy the section list of the
-  newest existing ADR exactly, and the number and file name pattern the
-  repository already uses. When it is unknown, use
-  `NNNN-kebab-title.md` and list it as a placeholder.
-- **One sentence before Context states the decision**, so a reader who
-  opens the file sees the outcome first. This is the document's opening
-  paragraph; it is not a new section.
-- **Decision in the first sentence of its section**, in the active voice,
-  naming every part of the choice: "We store offline edits in IndexedDB
-  through Dexie, queue them, and resolve conflicts per field by the
-  server's `updated_at`."
-- **Every rejected option gets a line** with the reason it lost, as the
-  source gives it. When the source only names who decided ("the review
-  said to use the package"), write that, and ask for the underlying reason
-  in the hand-off note; never leave the line blank or a placeholder.
-- **Consequences include costs.** What gets harder, what can be lost, what
-  it adds to run, size or pay for. Not only benefits.
-- **When to revisit.** The condition that would make this decision wrong,
-  if the source names one.
+- Match the repository. Copy the section list, metadata lines, numbering
+  and file name pattern of the newest existing ADR or the repository's ADR
+  template exactly. Use the skeleton below only when there is neither.
+- Append-only. Once an ADR is accepted, its body never changes. A reversed
+  or replaced decision gets a new ADR. The old ADR's only edit is its
+  status line, `Superseded by [ADR NNNN](NNNN-title.md)`, unless the
+  repository records supersession some other way. Tell the requester this
+  in the hand-off note when you write a superseding ADR.
+- The decision comes first. Where the repository's format allows a line of
+  prose before Context, one sentence there states the decision. Either way,
+  the first sentence of the Decision section names every part of the
+  choice, in the active voice: "We cache sessions in Redis with a 24-hour
+  expiry and evict on logout."
+- Every rejected option gets a line with the reason it lost, as the source
+  gives it. When the format has no Alternatives section, put them at the
+  end of Context after "We considered:". When the source only names who
+  decided, write that, explain who or what that is in a few words, and ask
+  for the underlying reason in the hand-off note; never leave the line
+  blank or a placeholder.
+- Consequences include costs: what gets harder, what can be lost, what it
+  adds to run, size or pay for. Include migrations or one-off work the
+  decision forces.
+- When to revisit: the condition that would make this decision wrong, when
+  the source names one.
+- Date: the date the decision was made, from the source or `git log`; if
+  neither has it, today's date, noted in the hand-off.
 
 ## Skeleton
-
-Use the repository's sections when it has a convention; keep the content
-rules above. Otherwise:
 
 ```markdown
 # ADR NNNN: <decision as a short phrase>
 
-- Status: Accepted | Proposed | Superseded by [ADR NNNN](...)
+- Status: Accepted
 - Date: YYYY-MM-DD
-- Supersedes: [ADR NNNN](...)   <!-- only when it does -->
 
-<One sentence: what we decided and why, in plain words.>
+<One sentence: what we decided and why.>
 
 ## Context
 
@@ -51,11 +50,11 @@ rules above. Otherwise:
 
 ## Decision
 
-<One sentence: what we chose. Then the details a builder needs.>
+<One sentence naming every part of the choice. Then the details a builder needs.>
 
 ## Alternatives considered
 
-- **<Option>.** <Why it lost, in one or two sentences.>
+- <Option>: <why it lost, in one or two sentences>.
 
 ## Consequences
 
@@ -63,9 +62,5 @@ rules above. Otherwise:
 - <What it costs or risks.>
 - <When to revisit.>
 ```
-
-When the repository's convention has no Alternatives section, put the
-rejected options at the end of Context under the lead "We considered:",
-one line each with the reason.
 
 Budget: 400 words, not counting tables and code.

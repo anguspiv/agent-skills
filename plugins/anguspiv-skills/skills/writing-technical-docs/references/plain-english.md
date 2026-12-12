@@ -29,7 +29,7 @@ Swap the long word when a short one means the same thing.
 | at this point in time | now |
 
 Keep a technical term when it is the precise name of the thing (`idempotent`,
-`GIN index`); define it in a few words at first use if the reader may not
+`B-tree index`); define it in a few words at first use if the reader may not
 know it.
 
 ## Tells to cut
@@ -37,26 +37,26 @@ know it.
 Each of these adds weight without adding a fact. Rewrite the sentence to
 state the fact.
 
-1. **Contrast with a claim nobody made**: "This is not just a cache, it is
+1. Contrast with a claim nobody made: "This is not just a cache, it is
    a sync layer." State what it is.
-2. **Closer that repeats**: a one-line paragraph or "Overall, ..." sentence
+2. Closer that repeats: a one-line paragraph or "Overall, ..." sentence
    that says again what the section said.
-3. **Run-up before the point**: "Let's dive in", "Here's what you need to
+3. Run-up before the point: "Let's dive in", "Here's what you need to
    know", "It's worth noting that". Start with the point.
-4. **Threes by habit**: three adjectives or three examples where the
+4. Threes by habit: three adjectives or three examples where the
    meaning has one or two.
-5. **Inflation**: "critical", "powerful", "seamless", "robust",
+5. Inflation: "critical", "powerful", "seamless", "robust",
    "comprehensive", "game-changing" on an ordinary fact.
-6. **Dashes as rhythm**: more than one em dash in a paragraph. Use a period
+6. Dashes as rhythm: more than one em dash in a paragraph. Use a period
    or a comma.
-7. **Formatting by rule**: bold on every list label, title case on every
+7. Formatting by rule: bold on every list label, title case on every
    heading, a heading over every two sentences.
-8. **Chat leftovers**: "I hope this helps", "Let me know", "Great
+8. Chat leftovers: "I hope this helps", "Let me know", "Great
    question", "As an AI". A document has no greeting and no sign-off.
-9. **Hedges that carry nothing**: "perhaps", "might potentially", "it seems
+9. Hedges that carry nothing: "perhaps", "might potentially", "it seems
    that". Keep a hedge that states real uncertainty, and say what the
    uncertainty is.
-10. **Idioms**: "circle back", "out of the box", "low-hanging fruit".
+10. Idioms: "circle back", "out of the box", "low-hanging fruit".
     Write the literal action.
 
 ## Grammar
@@ -73,7 +73,7 @@ Read each sentence once for:
 - parallel list items: every item starts the same way (all verbs, or all
   nouns);
 - one spelling for each word, US English unless the repository uses another;
-- a number and its unit with a space ("41 ms", "30 KB"), the same unit
+- a number and its unit with a space ("250 ms", "12 KB"), the same unit
   style throughout.
 
 If a grammar or prose linter is configured in the repository (Vale,

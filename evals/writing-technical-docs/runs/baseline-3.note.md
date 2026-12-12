@@ -1,0 +1,3 @@
+- The staging before/after numbers are reported without a percentile in the notes; I assumed they are comparable to the p50 production figures but did not label them p50. Worth confirming.
+- The recommendations (CONCURRENTLY, keep the old index for now, treat debounce as separate) are mine, drawn from the notes; adjust if the team wants the report to stay neutral.
+- Suggested path: docs/reports/2026-12-11-search-slow-large-accounts.md.

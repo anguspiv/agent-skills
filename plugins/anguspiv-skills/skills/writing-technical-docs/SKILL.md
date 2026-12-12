@@ -1,6 +1,6 @@
 ---
 name: writing-technical-docs
-description: Use when writing or rewriting a technical document that people and agents will read later. ADRs, READMEs, how-tos and runbooks, investigation or status reports, specs and design docs, API or reference pages, pull request and merge request descriptions. Trigger on "write the README", "document this", "ADR for", "write up the decision", "write a how-to", "write a runbook", "write a report", "spec this out", "write the PR description", "MR description", or notes, a thread or a diff that must become a document in the repository.
+description: Use when writing or rewriting a technical document that people and agents will read later. ADRs, READMEs, how-tos and runbooks, investigation and incident reports, specs and design docs, explanations of how a system works, reference pages, pull request and merge request descriptions. Trigger on "write the README", "document this", "write docs for", "ADR for", "write a how-to", "write a runbook", "write a report on", "write the postmortem", "spec this out", "design doc", "write the PR description", "MR description", or notes, a thread or a diff that must become a document in a repository.
 license: MIT
 metadata:
   version: "0.1.0"
@@ -11,16 +11,15 @@ metadata:
 
 ## Overview
 
-A technical document is read twice. A person skims it on a phone to decide
-what to do. An agent lands in the middle of it from a search or a link and
-acts on whatever it finds there. Both need the point first, one name for
-each thing, every fact traceable to a source, and sections that make sense
-on their own.
+A technical document is read twice. A person skims it to decide what to
+do. An agent lands in the middle of it from a search or a link and acts on
+whatever it finds there. Both need the point first, one name for each
+thing, every fact traceable to a source, and sections that make sense on
+their own.
 
-**REQUIRED BACKGROUND:** angusp-voice sets the sentences: ask or outcome
-first, one idea per sentence, plain words, its budgets for PR bodies and
-README sections. This skill sets which document to write, its shape, and
-the checks before it ships.
+This skill stands alone. When the `angusp-voice` skill is also installed
+and the document is written on Angus's behalf, its sentence rules apply on
+top; where the two differ for a document in a repository, this skill wins.
 
 ## Pick the type
 
@@ -36,17 +35,27 @@ badly, so split it or link out.
 | start using or look something up | README or reference page | [references/readme.md](references/readme.md) |
 | understand how something works before building on it | explanation or spec | [references/readme.md](references/readme.md#explanation-and-spec) |
 
-Read the skeleton for the type before writing. When the repository already
-has documents of that type, its headings, numbering and file names win over
-the skeleton; keep the skeleton's content rules.
+Read the skeleton for the type before writing.
+
+## The repository's conventions come first
+
+Before writing, look for what the repository already does: a template
+(`.github/pull_request_template.md`, `.gitlab/merge_request_templates/`,
+`docs/adr/template.md`), existing documents of the same type, a style or
+contributing guide. Follow their headings, order, numbering, file names
+and required sections exactly. The skeletons here fill the gaps; their
+content rules (point first, facts traced, costs stated) apply inside
+whatever structure the repository uses.
 
 ## The shape of every document
 
 1. **Title** that names the thing or the task in the reader's words:
-   "Rotate the BUSY Bar API token", not "Token management".
+   "Restore the database from a snapshot", not "Database operations".
 2. **Opening paragraph**, before any heading: what this document is and its
-   main point, decision or action, in two or three sentences. A reader who
-   stops here knows what they needed.
+   main point, decision or action, in two or three sentences. Where the
+   repository's template fixes the opening (an ADR's metadata, a PR
+   template's first section), put those sentences at the start of the
+   first section that allows prose.
 3. **Sections in the skeleton's order.** Each heading says what the
    section holds, so the headings alone read as an outline.
 4. **Evidence last**: file lists, raw output, long tables, commands the
@@ -55,36 +64,38 @@ the skeleton; keep the skeleton's content rules.
 ## Facts
 
 Every number, command, path, flag, name and date comes from the source you
-were given or from something you checked. Keep each number's unit and the
-conditions it was measured under ("p50 over 20 requests, staging copy").
-Say what was not measured or not done in plain words; never let a gap read
-as a fact. Inferences count as facts here: what a failure means, what an
-exit code signals, which endpoint a step calls, what a diagram arrow says.
-Write them only as far as the source supports, or list them in the
-hand-off note.
+were given or from something you checked. Keep each number's unit, its
+exact value as the source states it, and the conditions it was measured
+under. Say what was not measured or not done in plain words; never let a
+gap read as a fact. Inferences are facts too: what a failure means, what
+an exit code signals, whether a step can be undone, what a diagram arrow
+says. Write them only as far as the source supports.
 
-When the reader needs something the source does not give (a file name, an
-example IP, a value), write a placeholder in angle brackets, `<run-id>`,
-and list it in the hand-off note. Add a command the source does not contain
-only when you are certain it exists and does what you say, and list it in
-the hand-off note too.
+When the source lacks something the reader needs, look it up first: the
+repository's files, `git log`, existing documents, today's date. Write a
+placeholder in angle brackets, `<run-id>`, only for what you cannot find.
+Add a command the source does not contain only when you are certain it
+exists and does what you say.
+
+A name the reader may not know (an internal tool, a teammate's shorthand,
+another skill) gets a few words of explanation at first use, or is
+replaced by what it did.
 
 ## Written for agents as well as people
 
-- **Name things the same way every time.** Pick one name per thing and keep
-  it; an agent treats "the runner", "the Mac mini" and "the nightly host"
-  as three things.
-- **Each section stands alone.** Name the subject again instead of "it" or
-  "this" at the start of a section. No "as mentioned above" or "see below";
-  link to the heading instead.
-- **Exact identifiers in backticks**: commands, paths, env vars, flags,
-  status values, error codes. UI labels in bold: **Settings > API tokens**.
-- **Code in fenced blocks with a language.** The sentence before a block
+- Name things the same way every time. An agent treats "the runner", "the
+  build host" and "the CI box" as three things.
+- Each section stands alone. Name the subject again instead of opening a
+  section with "it" or "this". Link to a heading instead of writing "as
+  mentioned above".
+- Exact identifiers go in backticks: commands, paths, environment
+  variables, flags, status values, error codes. UI labels go in bold:
+  **Settings > Tokens**.
+- Code goes in fenced blocks with a language. The sentence before a block
   says when to run it; the sentence after says what success looks like.
-- **One action per numbered step.** A check names the expected output and
-  what a failure means.
-- **Tables, diagrams and pictures** only where they say something faster
-  than sentences; read [references/visuals.md](references/visuals.md)
+- A numbered step holds one action.
+- Tables, diagrams and pictures appear only where they say something
+  faster than sentences; read [references/visuals.md](references/visuals.md)
   before adding one.
 
 ## Before it ships
@@ -94,30 +105,31 @@ the finished document once for each line:
 
 1. **Grammar.** The grammar list in plain-english.md, sentence by sentence.
 2. **Plain.** Small words, and none of the ten tells in plain-english.md.
-   No emoji; bold only the first words of a list item or a UI label.
-3. **Point first.** The title, opening paragraph and headings alone tell a
-   reader what to do or what was decided.
-4. **Faithful.** Each fact traces to the source; each placeholder and added
-   command is in the hand-off note.
+   No emoji. Bold only UI labels and, in a glossary-style list, the term
+   being defined; never a sentence.
+3. **Point first.** The title, opening and headings alone tell a reader
+   what to do or what was decided.
+4. **Faithful.** Each fact and inference traces to the source or to
+   something you checked; each placeholder is one you could not fill.
 5. **Length.** Within the type's budget in its skeleton. Cut repetition
-   first: a fact stated in the opening is not restated in a later section
-   unless that section adds to it.
+   first: a fact stated in the opening is not restated later unless the
+   later section adds to it.
 
 ## Hand-off note
 
-When you give the document to the person who asked, follow it with a note
-of at most five bullets: placeholders to fill, commands or facts you added,
-questions the source left open. Write the note for the requester, not into
-the document. Nothing to flag means no note.
+After the document, tell the person who asked, in your reply and never in
+the file or the body you post: each placeholder left, each command or fact
+you added, each question the source left open. One line each. Nothing to
+flag means no note.
 
 ## Common mistakes
 
 | drift | fix |
 | --- | --- |
-| Rejected options folded into Context | ADRs give each rejected option its own line with the reason it lost. |
-| A how-to that explains the system for three paragraphs before step 1 | Two sentences of why, a prerequisites list, then steps. Background goes in an explanation doc. |
-| A report that walks through the investigation in order | The finding and the recommendation first; the trail after. |
-| `Closes #N` or a file list at the top of a PR | Two sentences on what and why first; files under `<details>`. |
-| Bold on every label and on whole warnings | Bold the first words of a list item or a UI label, nothing else. |
-| A plausible error meaning or example value written as fact | Placeholder in angle brackets, listed in the hand-off note. |
+| Rejected options left out of an ADR | Each rejected option gets a line with the reason it lost. |
+| A how-to that explains the system for three paragraphs before step 1 | Two sentences of why, a prerequisites list, then steps. Background goes in an explanation. |
+| A report that retells the investigation in order | The finding and the recommendation first; the trail after. |
+| A PR body that ignores the repository's template | Fill the template's sections in order; the opening sentences go in its first section. |
+| A plausible error meaning, date or count written as fact | Look it up; if you cannot, a placeholder and a line in the hand-off note. |
+| The hand-off note pasted into the committed file | The note goes in your reply only. |
 | The same fact in the summary, a section and the conclusion | Say it once where it is used. |

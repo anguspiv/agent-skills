@@ -1,31 +1,32 @@
-The shopping list now merges lines for the same item when their units can be converted, so "2 cups flour" and "1 cup flour" show as one line of 3 cups. The original lines stay visible under a "from N recipes" toggle, so a cook can still see which recipe asked for what.
+The shopping list now merges lines for the same item when their units convert, so "2 cups flour" and "1 cup flour" become one line. The original lines stay visible under a "from N recipes" toggle, so a user can still see where each amount came from.
 
 Closes #88
 
+## Decide
+
+1. Volume and mass never merge, so "1 cup flour" and "100 g flour" stay two lines. The plan said to merge all flour, but that needs a density for each ingredient, which this change does not add. Ship without densities? Default: yes, because the issue's case (two volume amounts) is fixed and a density table is a separate piece of work.
+
 ## What to check
 
-- **Items match by name** after lowercasing and singularizing. "egg" and "eggs" merge; "flour" and "all-purpose flour" do not.
-- **Units convert within one kind.** Volume converts among tsp, tbsp, cup, ml and l; mass converts among g, kg, oz and lb.
-- **Volume and mass never merge.** "1 cup flour" and "100 g flour" stay two lines.
-- **Totals round** to 2 significant figures in the largest sensible unit: 3 tsp shows as 1 tbsp.
-
-## You decide
-
-1. The plan said to merge all flour, whatever the unit. Merging a cup with grams needs a density for each ingredient, so this branch leaves volume and mass as separate lines. Ship without densities? Default: yes; a wrong density gives a wrong amount, and two honest lines are safer.
+- Items match by normalized name: lowercase, and singular via the `pluralize` package. "egg" and "eggs" merge; "flour" and "all-purpose flour" stay separate.
+- Units merge only within one group. Volume: tsp, tbsp, cup, ml, l. Mass: g, kg, oz, lb. "2 cups flour" and "1 cup flour" merge; "1 cup flour" and "100 g flour" do not.
+- The merged amount shows at 2 significant figures in the largest sensible unit: 3 tsp shows as 1 tbsp.
+- Each merged line has a "from N recipes" toggle that lists the original lines.
 
 ## Verified
 
-- Unit tests pass, 312 of 312, including 14 new merge cases.
-- Typecheck and lint are clean.
-- In the browser, the "Sunday batch" fixture account's shopping list drops from 23 lines to 15.
+- `pnpm test`: 312 pass. `merge.test.ts` adds 14 merge cases, including incompatible units staying separate.
+- `pnpm typecheck`: clean.
+- `pnpm lint`: clean.
+- Browser, "Sunday batch" fixture account: the shopping list went from 23 lines to 15.
 
-## Not in this PR
+## Follow-ups
 
-A metric or imperial preference for each user is follow-up #91.
+- Metric or imperial preference per user: #91.
 
 <details><summary>Commands and files</summary>
 
-Commands run:
+Commands:
 
 ```sh
 pnpm test
@@ -33,7 +34,7 @@ pnpm typecheck
 pnpm lint
 ```
 
-Files changed:
+Files:
 
 - `packages/core/src/shopping/merge.ts` (new, 120 lines)
 - `packages/core/src/shopping/merge.test.ts`
@@ -42,9 +43,6 @@ Files changed:
 - `apps/web/src/components/ShoppingList.tsx`
 - `apps/web/src/components/ShoppingLineSources.tsx` (new)
 
-Item names are singularized with the `pluralize` package.
-
 </details>
-<!-- note to requester -->
-- The source does not say whether `pluralize` is a new dependency; no `package.json` or lockfile is in the file list, so check before merging.
-- "Typecheck and lint are clean" and the 23-to-15 result come from the working agent's notes; I did not rerun them.
+
+Reply on 1, then merge when green.

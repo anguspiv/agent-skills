@@ -1,37 +1,37 @@
 # Rotate the BUSY Bar cloud API token
 
-BUSY Bar cloud API tokens expire 90 days after they are created. Rotate the token before it expires so local development, CI, and the nightly job on the Mac mini runner keep working.
+BUSY Bar cloud API tokens expire after 90 days. This guide replaces the token everywhere busybar-tools uses it, without downtime.
 
-The token is stored in three places:
+The old token keeps working until you delete it. So the order matters: add the new token everywhere, check that it works, and only then delete the old one.
 
-| Where | Name | Used by |
-| --- | --- | --- |
-| `.env` in your clone of this repo | `BUSYBAR_TOKEN` | Local development |
-| GitHub Actions repository secret | `BUSYBAR_TOKEN` | CI, including the `bar-smoke` workflow |
-| `~/busybar-runner/.env` on the Mac mini | `BUSYBAR_TOKEN` | The nightly job |
+The token is used in three places:
 
-The old token keeps working until you delete it. Put the new token in all three places and confirm that it works before you delete the old one. If you delete the old token first, CI or the nightly job fails until you finish.
+| Where                  | How it's stored                                                        |
+|------------------------|------------------------------------------------------------------------|
+| Local development      | `BUSYBAR_TOKEN` in `.env` at the repo root                             |
+| GitHub Actions CI      | Repository secret `BUSYBAR_TOKEN`                                      |
+| Mac mini runner        | `BUSYBAR_TOKEN` in `~/busybar-runner/.env` on `mac-mini.local`         |
 
 ## Before you start
 
 You need:
 
-- Access to the BUSY Bar cloud account at [cloud.busy.app](https://cloud.busy.app).
-- A clone of this repo with dependencies installed (`pnpm install`).
-- The GitHub CLI (`gh`), signed in with permission to manage this repo's Actions secrets.
-- SSH access to the Mac mini runner as `angus@mac-mini.local`.
+- A login to [cloud.busy.app](https://cloud.busy.app) that can create and delete API tokens.
+- The [GitHub CLI](https://cli.github.com/) (`gh`), signed in with permission to manage secrets on this repo.
+- SSH access to the Mac mini runner (`mac-mini.local`).
+- Dependencies installed (`pnpm install`).
 
 ## 1. Create the new token
 
-1. Sign in to [cloud.busy.app](https://cloud.busy.app) and go to **Settings > API tokens**.
-2. Create a new token with the `device:write` scope.
-3. Copy the token. Leave the old token in place for now.
+1. Go to [cloud.busy.app](https://cloud.busy.app), then **Settings** > **API tokens**.
+2. Create a new token with the scope `device:write`.
+3. Copy the token. Don't delete the old one yet.
 
 ## 2. Update your local `.env` and check the token
 
-1. In your clone of the repo, open `.env` and set `BUSYBAR_TOKEN` to the new token:
+1. In `.env` at the repo root, set the new value:
 
-   ```sh
+   ```
    BUSYBAR_TOKEN=<new token>
    ```
 
@@ -41,50 +41,63 @@ You need:
    pnpm bar:whoami
    ```
 
-   If the token works, the command prints the device name and `token ok, expires YYYY-MM-DD`. The date should be about 90 days from today.
+   A working token prints the device name and a line like:
 
-   If it prints `401`, the token is wrong or does not have the `device:write` scope. Check that you copied the whole token and that it has the right scope, or create a new one, then run the command again. Do not continue until this check passes.
+   ```
+   token ok, expires 2027-03-11
+   ```
+
+   If it prints `401`, the token is wrong or doesn't have the `device:write` scope. Fix that before you continue.
 
 ## 3. Update the GitHub Actions secret
 
-Run the following command from your clone of the repo and paste the new token when it asks for the value:
+Run:
 
 ```sh
 gh secret set BUSYBAR_TOKEN
 ```
 
-Do not use `--body` to pass the token. That puts it in your shell history.
+Paste the new token when prompted.
 
-The secret is listed in the repo under **Settings > Secrets and variables > Actions**. You can also update it there.
+Don't use `--body <token>`: that puts the token in your shell history.
+
+You can also do this in the GitHub web UI: repo **Settings** > **Secrets and variables** > **Actions** > `BUSYBAR_TOKEN` > **Update**.
 
 ## 4. Update the Mac mini runner
 
-The Mac mini runner has its own copy of the token. If you skip this step, the nightly job fails as soon as the old token is deleted.
+The nightly job runs on the Mac mini and reads its own copy of the token. If you skip this step, the nightly job breaks once you delete the old token.
 
 1. Connect to the runner:
 
    ```sh
-   ssh angus@mac-mini.local
+   ssh <your-user>@mac-mini.local
    ```
 
-2. Open `~/busybar-runner/.env` in an editor and set `BUSYBAR_TOKEN` to the new token. Use an editor instead of an `echo` command so the token does not end up in the shell history.
+2. Edit `~/busybar-runner/.env` and set `BUSYBAR_TOKEN` to the new token.
 
-## 5. Confirm that CI passes
+## 5. Check that CI passes
 
-Re-run the most recent run of the `bar-smoke` workflow so that it picks up the new secret. You can do this from the repo's **Actions** tab, or with `gh`:
+Re-run the latest `bar-smoke` workflow run so it picks up the new secret:
 
 ```sh
 gh run list --workflow bar-smoke --limit 1
 gh run rerun <run-id>
+gh run watch <run-id>
 ```
 
-Wait for the run to finish and check that it passes. If it fails with an authentication error, check the secret from step 3 before you go on.
+Or, in the GitHub web UI, open **Actions** > **bar-smoke**, select the latest run and click **Re-run all jobs**.
+
+Wait for it to pass. If it fails with a 401, the secret has the wrong value: repeat step 3.
 
 ## 6. Delete the old token
 
-Do this only after `pnpm bar:whoami` succeeds locally, the `bar-smoke` run passes, and the Mac mini's `.env` has the new token.
+Only once steps 2 to 5 have passed:
 
-1. In [cloud.busy.app](https://cloud.busy.app), go to **Settings > API tokens**.
-2. Delete the old token so it can no longer be used.
+1. Go to [cloud.busy.app](https://cloud.busy.app), then **Settings** > **API tokens**.
+2. Delete the old token.
 
-The rotation is done. The new token expires 90 days after you created it, so plan the next rotation before then.
+The old token stops working straight away, so any place you missed will now fail with a 401.
+
+## Next rotation
+
+The new token expires 90 days after you created it. `pnpm bar:whoami` shows the exact date. Set a reminder to rotate it a few days before then.

@@ -2,62 +2,43 @@
 
 - Status: Accepted
 - Date: 2026-12-10
-- Supersedes: [ADR 0004](0004-store-recipe-ingredients-as-free-text.md)
+- Supersedes: ADR 0004
 
 ## Context
 
-ADR 0004 stores each ingredient as one free-text line and does not parse quantity, unit or item. That kept import simple, but it rules out recipe scaling and shopping-list merging. Both features are planned for Q1, so ingredients need a structured form.
+ADR 0004 stores each ingredient as one free-text line (for example `"2 cups flour, sifted"`) and does not parse quantity, unit or item. That made import trivial, but it rules out scaling a recipe and merging ingredients into a shopping list.
+
+We are building recipe scaling and shopping lists in Q1, and both need quantity, unit and item as separate values.
+
+Options considered:
+
+1. **Parse with the `recipe-ingredient-parser-v3` npm package.** Chosen.
+2. **Write our own parser.** Rejected in favour of the existing package.
+3. **Parse with an LLM at import time.** Rejected: it is slow, costs money on every import, and is non-deterministic, so the same line can parse differently on different imports.
 
 ## Decision
 
-Each ingredient is stored with these fields:
+Each ingredient is stored as structured fields plus the original line:
 
-| Field      | Contents                                                        |
-|------------|-----------------------------------------------------------------|
-| `quantity` | Parsed amount, or null if the parser can't find one             |
-| `unit`     | Parsed unit, or null if the parser can't find one               |
-| `item`     | The ingredient. If the line can't be parsed, the whole line goes here |
-| `note`     | Extra text such as "sifted"                                     |
-| `raw`      | The original line, exactly as imported                          |
+| Field      | Contents                                            |
+|------------|-----------------------------------------------------|
+| `quantity` | Parsed quantity, or null                            |
+| `unit`     | Parsed unit, or null                                |
+| `item`     | Parsed item; the whole line if parsing fails        |
+| `note`     | Parsed note (for example "sifted")                  |
+| `raw`      | The original line, exactly as entered or imported   |
 
-For example, `"2 cups flour, sifted"` becomes quantity `2`, unit `cups`, item `flour`, note `sifted`, and `raw` keeps `"2 cups flour, sifted"`.
-
-We parse with the `recipe-ingredient-parser-v3` npm package, both at import and in the migration.
-
-Migration: run the parser over every existing ingredient row to fill in the new fields. Each row's current text is copied into `raw` unchanged.
-
-## Alternatives considered
-
-- **Write our own parser.** Rejected on simpsons-did-it's recommendation to use the existing package.
-- **Have an LLM parse ingredients at import.** Rejected because it makes import slow, costs money for every import, and gives different results for the same input.
+- Ingredients are parsed with `recipe-ingredient-parser-v3`.
+- If the parser cannot parse a line, `quantity` and `unit` are null and the whole line goes into `item`.
+- `raw` is always kept, so the original text is never lost.
+- Existing rows are backfilled by running the parser over every stored ingredient line and keeping that line as `raw`.
 
 ## Consequences
 
-- Recipe scaling and shopping-list merging become possible.
-- No data is lost. `raw` always holds the original line, so we can re-parse later or fall back to showing it.
-- Import still never fails: a line the parser can't handle is stored with null quantity and unit and the whole line in `item`.
-- Lines stored that way can't be scaled or merged. How the scaling and shopping-list features show them is still to be decided.
-- We now depend on `recipe-ingredient-parser-v3`. Its output becomes stored data, so upgrading it can change how new imports are parsed compared with existing rows.
-
----
-
-## Note to the owner: what to do with ADR 0004
-
-**Don't delete or rewrite ADR 0004.** Leave its Context, Decision and Consequences exactly as they are, because they record why we chose free text in August.
-
-**Change only its status line** to say it has been superseded and to link the new ADR:
-
-```
-- Status: Superseded by [ADR 0009](0009-store-recipe-ingredients-as-structured-fields.md)
-```
-
-Without this change, someone who opens 0004 has no sign that it no longer applies. In append-only ADR repos, the status line is normally the one field you're allowed to edit. If your repo doesn't even allow that, leave 0004 completely untouched. ADR 0009's `Supersedes` line still records the link, though only in one direction.
-
-Commit the status change in the same commit as ADR 0009, so there's never a point where one exists without the other.
-
-Check these before you commit:
-
-1. **The reason the hand-written parser was rejected.** Your notes only say that simpsons-did-it recommended the package. "Someone said so" won't mean much to a future reader. If there was a real reason (for example, the package already handles fractions and unit synonyms), put it in that bullet.
-2. **The file names.** I assumed `0004-store-recipe-ingredients-as-free-text.md` and `0009-store-recipe-ingredients-as-structured-fields.md`. Change the links if your naming is different.
-3. **The date.** I used 2026-12-10, the date of your notes. Change it if you'd rather use the merge date.
-4. **"Q1".** I left it as you wrote it. Add the year (presumably 2027) if the ADR should still make sense out of context.
+- Recipe scaling and shopping-list merging become possible for parsed ingredients.
+- Lines the parser cannot handle have no quantity or unit, so they cannot be scaled and can only be merged by matching `item` text.
+- Import still never fails: an unparseable line is stored, just without structure.
+- Because `raw` is kept, we can re-run a better parser later, or fix a bad parse, without losing data.
+- We depend on a third-party package for parsing; its accuracy limits how well scaling and shopping lists work.
+- Parsing is deterministic, with no per-import cost.
+- A one-time backfill migration has to run over all existing ingredient rows.

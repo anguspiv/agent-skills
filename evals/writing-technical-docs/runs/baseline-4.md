@@ -1,36 +1,31 @@
-Closes #88.
+## Merge matching ingredient lines in the shopping list
 
-The shopping list now merges lines for the same item when their units can be converted to each other, so "2 cups flour" and "1 cup flour" become one line: "3 cups flour". The original lines are still there under a "from N recipes" toggle on the merged line.
+Fixes #88.
 
-On the "Sunday batch" fixture account, the list goes from 23 lines to 15.
+The shopping list showed "2 cups flour" and "1 cup flour" as two separate lines. This PR merges lines for the same item when their units can be converted into each other, so those two lines now show as "3 cups flour".
 
-## What merges and what doesn't
+### What changes
 
-- **Same item, same kind of unit:** merges. Volume units (tsp, tbsp, cup, ml, l) convert to each other, and so do mass units (g, kg, oz, lb).
-- **Volume plus mass:** does not merge. "1 cup flour" and "100 g flour" stay two lines. The plan said to merge all flour, but converting between volume and mass needs a density for each ingredient, and this PR doesn't add one.
-- **Item names** are matched after lowercasing and singularizing with the `pluralize` package. "egg" and "eggs" merge. "flour" and "all-purpose flour" do not.
+- **Merging** (`packages/core/src/shopping/merge.ts`): lines are combined when they have the same item and units of the same kind.
+- **Unit conversion** (`packages/core/src/units/convert.ts`, `packages/core/src/units/table.ts`): a conversion table for volume (tsp, tbsp, cup, ml, l) and mass (g, kg, oz, lb).
+- **Source lines** (`apps/web/src/components/ShoppingLineSources.tsx`, `ShoppingList.tsx`): each merged line has a "from N recipes" toggle that shows the original lines.
 
-Merged amounts are shown rounded to 2 significant figures, in the largest unit that makes sense (3 tsp shows as 1 tbsp).
+### How merging works
 
-## Changes
+- **Item matching.** Item names are lowercased and made singular with the `pluralize` package before comparing. "egg" and "eggs" merge. "flour" and "all-purpose flour" do not.
+- **Units.** Volume merges with volume and mass merges with mass. Volume and mass never merge with each other, so "1 cup flour" and "100 g flour" stay as two lines.
+- **Display.** Merged amounts are rounded to 2 significant figures and shown in the largest sensible unit. For example, 3 tsp shows as 1 tbsp.
 
-- `packages/core/src/units/table.ts`, `convert.ts` (new): the unit conversion table and conversion functions.
-- `packages/core/src/shopping/merge.ts` (new): groups lines by normalized item name and sums amounts when units are compatible.
-- `packages/core/src/shopping/merge.test.ts`: 14 cases, including incompatible units staying separate.
-- `apps/web/src/components/ShoppingList.tsx`: renders merged lines.
-- `apps/web/src/components/ShoppingLineSources.tsx` (new): the "from N recipes" toggle that shows the original lines.
+### Differs from the plan
 
-## Testing
+The plan said to merge all flour lines. Merging volume with mass needs a density for each ingredient, which we don't have, so this PR leaves it out.
 
-- `pnpm test`: 312 passing
-- `pnpm typecheck` and `pnpm lint`: clean
-- Checked by hand in the browser with the "Sunday batch" fixture account (23 lines down to 15).
+### Testing
 
-## Not in this PR
+- `pnpm test`: 312 tests pass, including 14 new cases for merging. These cover incompatible units staying separate.
+- `pnpm typecheck` and `pnpm lint`: clean.
+- Checked by hand in the browser with the "Sunday batch" fixture account. Its list went from 23 lines to 15.
 
-- Volume-to-mass merging (needs per-ingredient densities).
-- A metric/imperial preference for display units. Tracked in #91.
+### Not in this PR
 
-## For review
-
-The item-name matching is the part most likely to surprise users. It's deliberately strict, so "flour" and "all-purpose flour" stay separate. Please say if you think it should be looser.
+- A metric or imperial preference for each user. This is tracked in #91.

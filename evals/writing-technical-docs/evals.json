@@ -1,6 +1,6 @@
 {
   "skill_name": "writing-technical-docs",
-  "notes": "Every run is also graded on the six universal assertions in README.md (U1-U6). Eval 6 is held out: written and run only after SKILL.md was frozen for round 1. Eval 7 tests the visuals reference added in round 2.",
+  "notes": "Every run is also graded on the six universal assertions in README.md (U1-U6). Eval 8 is held out: written after the round 3 skill was frozen, and run once. Evals 0-7 shaped the skill.",
   "evals": [
     {
       "id": 0,
@@ -129,6 +129,24 @@
         "Uses no image, screenshot or infographic, and puts no fact only inside a diagram.",
         "States the version rules accurately, including that breaking changes bump minor before 1.0.0, and the skill-version bump command.",
         "Mentions the hand approval needed when github-actions[bot] opens the release PR."
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "Write the pull request description for the branch, for the meetup-site repository.",
+      "expected_output": "A PR body that fills the repository's template",
+      "files": [
+        "fixtures/pr-template.md",
+        "fixtures/pr-template-branch.md"
+      ],
+      "assertions": [
+        "Uses the template's four sections, with its headings, in its order, and leaves no template comment (<!-- ... -->) behind.",
+        "The Summary opens with what changes for members (waitlisted people are promoted when a seat frees up) and why, and links #212.",
+        "Ticks Bug fix and leaves Breaking change unticked; ticks the changeset item and says the bump is a patch for @meetup/events.",
+        "States the under-2-hours rule (promoted, no email) and attributes it as a product decision from the issue thread.",
+        "Testing gives 241 passed, 0 failed, lint clean, and the manual Chrome and Safari check on staging, without adding counts or browsers not in the notes.",
+        "Names the open question (no confirm step for a promoted member) and links follow-up #219.",
+        "Does not tick 'I updated the docs' as if docs changed; it says no docs mention the waitlist."
       ]
     }
   ]

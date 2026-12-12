@@ -1,72 +1,79 @@
 # How sync works
 
-This page explains how recipe-box keeps a device's recipes in step with the server. Read it before you change anything in `packages/sync`. It assumes you know TypeScript and React but not the sync design.
+This page explains how `packages/sync` keeps recipes in step between the browser and the server. Read it before you change anything in that package. It assumes you know TypeScript and React. It doesn't assume you know our sync design.
 
 ## The short version
 
-Recipe-box has no sync server. Each client keeps its data in IndexedDB (through Dexie), queues every edit as a mutation, and sends the queue to the API. Conflicts are settled per field, and the last write wins. ADR 0007 records this choice.
+The app is local-first. Every edit is saved in the browser first, so the UI updates at once. The edit is also queued, and a background worker sends it to the server later. Conflicts are settled per field, and the write that reaches the server last wins.
 
-The one rule to keep in mind: **"last write" means the last write to reach the server, not the last one typed.** The server decides by its own clock. The client's clock never settles a conflict.
+There is no dedicated sync server. The client talks to two ordinary API endpoints: one to push edits and one to pull changes.
 
-## The pieces
+The design comes from [ADR 0007](adr/0007.md). That ADR chose:
 
-| Piece | Where | What it does |
+- IndexedDB, through [Dexie](https://dexie.org/), for local storage
+- a mutation queue (the outbox) for outgoing edits
+- last-write-wins per field for conflicts
+
+## The two local tables
+
+| Table | Holds | Used for |
 | --- | --- | --- |
-| `recipes` table | Dexie (IndexedDB) | Local copy of the recipes. The UI reads from it. |
-| `outbox` table | Dexie (IndexedDB) | Edits not yet sent to the server, one row per field change. |
-| Flush worker | `packages/sync/src/flush.ts` | Sends outbox rows to the server. |
-| `POST /api/mutations` | Server | Takes a batch of mutations and applies them. |
-| `GET /api/changes?since=<cursor>` | Server | Returns recipes that changed since the cursor. |
+| `recipes` | The current local copy of each recipe | What the UI reads and renders |
+| `outbox` | One row per field edit not yet confirmed by the server: `{id, recipeId, field, value, clientTime}` | What the worker sends to the server |
 
-Images are never stored locally.
+Images are never stored locally. Only recipe data lives in these tables.
 
-## Life of an edit
+## Writing: every edit goes to both tables
 
-### 1. Write locally, twice, in one transaction
+A local edit is written twice, in one Dexie transaction:
 
-Each local edit is written in one Dexie transaction to two places:
+1. to `recipes`, so the UI shows the change straight away
+2. to `outbox`, as a new row describing the field that changed
 
-- the `recipes` table, so the UI updates at once
-- the `outbox` table, as a row of this shape:
+Because both writes are in one transaction, either both land or neither does. An edit in `recipes` without an outbox row never reaches the server. An outbox row without the matching `recipes` change would send something the user never saw.
 
-```ts
-{ id, recipeId, field, value, clientTime }
-```
+## Pushing: the flush worker
 
-The transaction makes both writes succeed or fail together. An edit that changes `recipes` but adds no outbox row shows up on this device and never reaches the server.
+A worker loop in `packages/sync/src/flush.ts` drains the outbox:
 
-### 2. Flush the outbox
+1. It reads outbox rows in order, oldest first.
+2. It sends them to `POST /api/mutations` in batches of up to 50.
+3. It handles the response:
+   - **HTTP 200**: the rows were applied. The worker deletes them from the outbox.
+   - **HTTP 409 for a row**: the server already holds a newer value for that field, so the server's value wins. The worker drops the row and pulls that recipe fresh, so the local copy matches the server.
+   - **Network error**: nothing is deleted. The worker waits and retries, doubling the wait each time: 1 s, 2 s, 4 s, and so on, up to 60 s.
 
-The worker loop in `packages/sync/src/flush.ts` sends outbox rows in order, oldest first, to `POST /api/mutations`, up to 50 rows per batch. What it does next depends on the response:
+## Conflicts: "last write" means last to reach the server
 
-| Response | What the worker does |
-| --- | --- |
-| HTTP 200 | Deletes the sent rows from the outbox. |
-| Network error | Backs off and retries: 1 s, 2 s, 4 s, and so on, doubling up to a cap of 60 s. |
-| HTTP 409 for a row | The server's value won. The worker drops that row and pulls that recipe fresh. |
+The server applies a mutation only if the field's `updated_at` on the server is older than the moment the mutation arrives. When it applies one, it sets `updated_at` to the server's own clock.
 
-### 3. The server applies or rejects each mutation
+So the winner is the edit that **reaches the server last**, not the edit that was typed last. If a phone edits a title offline in the morning and a laptop edits the same title online at noon, the phone's edit wins if it syncs in the afternoon.
 
-The server applies a mutation only if that field's server-side `updated_at` is older than the time the mutation arrived. When it applies one, it stamps `updated_at` with server time.
+`clientTime` in the outbox row is for logging only. Device clocks drift and can be wrong, so the client's time never decides a conflict.
 
-`clientTime` plays no part in this. It is there only for logging. Device clocks can be wrong or out of step, so a client-side timestamp cannot order writes from different devices. This is why "last write wins" means last to arrive at the server.
+Conflicts are per field. Two devices that edit different fields of the same recipe both keep their changes.
 
-## Pulling changes from the server
+## Pulling: getting other devices' changes
 
-On app start and every 5 minutes, the client calls `GET /api/changes?since=<cursor>`, which returns the recipes that changed. The client then overwrites its local rows with the server's versions, with one exception: if the outbox still has pending rows for a recipe and field, the client keeps its local value for that field.
+The client pulls when the app starts and then every 5 minutes:
 
-That exception stops a pull from wiping out an edit the user has made but the worker has not sent yet. The pending edit goes out on the next flush, and the server decides between the two values in the usual way.
+1. It calls `GET /api/changes?since=<cursor>`, which returns the recipes that changed since the last pull.
+2. For each returned recipe, it overwrites the local row in `recipes`, with one exception: if the outbox still has pending rows for a recipe and field, that local field is kept.
+
+The exception stops a pull from erasing an edit the user has made but the worker has not yet sent. Once the worker sends that edit, the server settles the conflict in the usual way.
 
 ## Common mistakes
 
-These come up again and again in pull requests:
+These come up in pull requests often enough to check for:
 
-- **Writing to `recipes` without an outbox row.** The UI shows the change, so it looks like it worked, but the edit never syncs. Every local edit must write both rows in the same Dexie transaction.
-- **Comparing `clientTime` to decide a conflict.** It uses the wrong clock. Only the server's `updated_at`, stamped with server time, decides which write wins. If you need to know whether the server kept a value, act on the 409 response, not on timestamps.
+- **Writing to `recipes` without an outbox row.** The UI looks right, but the edit never syncs and is lost on the next pull. Always write both, in one transaction.
+- **Comparing `clientTime` to decide a conflict.** Client clocks are not trustworthy. Only the server's `updated_at` decides, and the client accepts the server's answer (a 409) without arguing.
 
-## Testing your changes
+## Testing your change
 
-`packages/sync` has a fake server in `test/fake-server.ts` for tests to run against. Run the package's tests with:
+`packages/sync` has a fake server in `test/fake-server.ts`. Use it to cover the server's side of a change, such as a 409 or a network error, without a real backend.
+
+Run the package's tests with:
 
 ```sh
 pnpm --filter sync test
