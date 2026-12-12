@@ -64,11 +64,14 @@ Run these yourself before asking the user anything. They only read.
   write them to a file, script, `.env` or commit. No `curl -v`. If the user
   pastes one in chat, use it from there and suggest exporting it next time.
 
-A header only when a token is set:
+A header only when a token is set. Keep `-H` and the header as two
+expansions: zsh does not split one `${BUSYBAR_TOKEN:+-H "..."}`, so curl gets
+a header line starting with a space and the bar drops the connection
+(`curl: (52) Empty reply from server`). This form works in bash, zsh and sh.
 
 ```bash
 BAR="${BUSYBAR_HOST:-10.0.4.20}"
-curl -s -m 5 ${BUSYBAR_TOKEN:+-H "X-API-Token: $BUSYBAR_TOKEN"} "http://$BAR/api/status/firmware"
+curl -s -m 5 ${BUSYBAR_TOKEN:+-H} ${BUSYBAR_TOKEN:+"X-API-Token: $BUSYBAR_TOKEN"} "http://$BAR/api/status/firmware"
 ```
 
 ## 3. Get the spec for that firmware
