@@ -10,7 +10,7 @@
     {
       "name": "anguspiv-skills",
       "source": "./plugins/anguspiv-skills",
-      "description": "Skills for AI coding agents by anguspiv: angusp-voice, scoping-work, simpsons-did-it, typescript-standards, writing-issues.",
+      "description": "Skills for AI coding agents by anguspiv: angusp-voice, scoping-work, simpsons-did-it, typescript-standards, writing-issues, writing-technical-docs.",
       "category": "development",
       "keywords": [
         "agent-skills",
@@ -19,7 +19,8 @@
         "scoping-work",
         "simpsons-did-it",
         "typescript-standards",
-        "writing-issues"
+        "writing-issues",
+        "writing-technical-docs"
       ]
     },
     {

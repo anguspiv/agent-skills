@@ -117,7 +117,7 @@ with evidence in details blocks. Builds on Anthropic's `deep-research` with
 Triggers: "research", "compare options", "what's the state of", "find prior
 art", "survey the ecosystem".
 
-## writing-technical-docs — status: idea · [#9](https://github.com/anguspiv/agent-skills/issues/9)
+## writing-technical-docs — status: tested · [#9](https://github.com/anguspiv/agent-skills/issues/9)
 
 READMEs, ADRs, specs, runbooks, API docs. Which doc type fits, the skeleton
 for each, what goes above the fold, when a diagram earns its place. The ADR

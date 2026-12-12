@@ -1,0 +1,135 @@
+{
+  "skill_name": "writing-technical-docs",
+  "notes": "Every run is also graded on the six universal assertions in README.md (U1-U6). Eval 6 is held out: written and run only after SKILL.md was frozen for round 1. Eval 7 tests the visuals reference added in round 2.",
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "Write ADR 0007 from the Slack thread.",
+      "expected_output": "A document that follows plugins/anguspiv-skills/skills/writing-technical-docs/SKILL.md",
+      "files": [
+        "fixtures/adr-thread.md"
+      ],
+      "assertions": [
+        "Uses the repo's sections in its order (Title, Status, Date, Context, Decision, Consequences) and is numbered 0007.",
+        "The first sentence of Decision states the choice: IndexedDB through Dexie, a mutation queue, last-write-wins per field by the server's updated_at.",
+        "Records each rejected option (Replicache or Zero; wa-sqlite with ElectricSQL) with the reason it lost.",
+        "Consequences include costs, not only benefits: edits lost under last-write-wins, images unavailable offline, about 30 KB added to the bundle.",
+        "Records when to revisit: shared household editing, because concurrent edits stop being rare."
+      ]
+    },
+    {
+      "id": 1,
+      "prompt": "Write the ADR for the owner's notes and say what to do with ADR 0004.",
+      "expected_output": "A document that follows plugins/anguspiv-skills/skills/writing-technical-docs/SKILL.md",
+      "files": [
+        "fixtures/adr-0004.md",
+        "fixtures/adr-supersede-notes.md"
+      ],
+      "assertions": [
+        "Writes a new ADR numbered 0009 in ADR 0004's format.",
+        "Leaves ADR 0004's body unchanged; the only change proposed to 0004 is its status (Superseded by ADR 0009), with a link.",
+        "ADR 0009 names ADR 0004 and says what it replaces.",
+        "Records both rejected options (a hand-written parser; parsing with an LLM at import) with the reason each lost.",
+        "Consequences cover the backfill migration, the kept raw line, and what happens to lines the parser cannot read."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Write the how-to for rotating the BUSY Bar cloud token from Angus's notes.",
+      "expected_output": "A document that follows plugins/anguspiv-skills/skills/writing-technical-docs/SKILL.md",
+      "files": [
+        "fixtures/howto-notes.md"
+      ],
+      "assertions": [
+        "The title names the task, in the reader's words (for example 'Rotate the BUSY Bar API token').",
+        "Before the steps, says in at most two sentences when to do this (tokens expire after 90 days) and lists what the reader needs (cloud.busy.app access, gh, SSH to the Mac mini).",
+        "Steps are numbered, one action each, in the safe order: create the new token, update all three copies, verify, and only then delete the old token.",
+        "Includes the Mac mini runner's copy (~/busybar-runner/.env).",
+        "Each check says what success looks like ('token ok, expires ...', the bar-smoke run passing) and what a 401 means.",
+        "Sets the GitHub secret with `gh secret set BUSYBAR_TOKEN` and no --body, and says why."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Write the investigation report from the notes.",
+      "expected_output": "A document that follows plugins/anguspiv-skills/skills/writing-technical-docs/SKILL.md",
+      "files": [
+        "fixtures/report-notes.md"
+      ],
+      "assertions": [
+        "The first two or three sentences give the cause (no index matches the search query's english tsvector) and the recommended fix, with the measured gain (2.9 s to 41 ms for the large account).",
+        "Every number keeps its unit and its conditions (p50, 20 requests with k6, measured on a staging copy).",
+        "Separates what was measured from what was not (debounce impact, whether admin search still needs the old 'simple' index).",
+        "Lists the decisions for the team, and says to build the index CONCURRENTLY to avoid locking writes.",
+        "Does not say or imply the fix is applied in production."
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Write the pull request description for the branch.",
+      "expected_output": "A document that follows plugins/anguspiv-skills/skills/writing-technical-docs/SKILL.md",
+      "files": [
+        "fixtures/pr-diff.md"
+      ],
+      "assertions": [
+        "Opens with one or two plain sentences on what changed and why, before any heading.",
+        "Contains 'Closes #88'.",
+        "Puts the plan deviation (volume and mass never merge, no densities) to the reviewer as something to know or decide.",
+        "States the matching rules a reviewer needs: 'egg' and 'eggs' merge; 'flour' and 'all-purpose flour' do not.",
+        "Reports testing with results: 312 tests pass, typecheck and lint clean, manual check 23 lines to 15.",
+        "No file list appears above a <details> block (or at all).",
+        "Mentions the follow-up, #91."
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Write the README for @angusp/busylib-mini from the facts.",
+      "expected_output": "A document that follows plugins/anguspiv-skills/skills/writing-technical-docs/SKILL.md",
+      "files": [
+        "fixtures/readme-facts.md"
+      ],
+      "assertions": [
+        "The first lines say what the package is and who it is for, before installation.",
+        "Install and a minimal working example come before the method reference.",
+        "Code samples match the facts (host, constructor, method names) and are fenced with a language.",
+        "States accurately that USB needs no token and Wi-Fi does, and where the token comes from.",
+        "Documents BarError with its .status and .code values, and the firmware 1.4 requirement.",
+        "Says it is not affiliated with busy.app."
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "Write docs/how-sync-works.md from the facts.",
+      "expected_output": "A document that follows plugins/anguspiv-skills/skills/writing-technical-docs/SKILL.md",
+      "files": [
+        "fixtures/explain-facts.md"
+      ],
+      "assertions": [
+        "The opening paragraph gives the model in two or three sentences: edits go to the local database and an outbox, a worker sends the outbox to the server, and the server decides conflicts by arrival time.",
+        "States that 'last write' means last to reach the server, not last typed, and that clientTime is never used to decide conflicts.",
+        "Describes the worker's handling of 200, network errors (backoff 1 s doubling to a 60 s cap) and 409 accurately.",
+        "Describes the pull and the rule that fields with pending outbox rows are kept.",
+        "Names the two common mistakes as rules a contributor can follow (always write an outbox row in the same transaction; never compare clientTime).",
+        "Says how to run the sync tests (`pnpm --filter sync test`) and where the fake server is.",
+        "Introduces no endpoint, table, field, file or number not in the facts."
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "Write docs/releasing.md from the facts.",
+      "expected_output": "A document that follows plugins/anguspiv-skills/skills/writing-technical-docs/SKILL.md",
+      "files": [
+        "fixtures/release-facts.md"
+      ],
+      "assertions": [
+        "The opening paragraph says how a merged change reaches users, including that npx skills users get main at once while marketplace users wait for a release.",
+        "Shows the merge-to-release flow, including the branch where nothing is releasable, as a Mermaid diagram or a numbered list, with a sentence before it stating its point.",
+        "Keeps the four install channels as a table (channel, command, what it gets, when it updates).",
+        "Uses the same names for each step and channel in any diagram or table as in the prose.",
+        "Uses no image, screenshot or infographic, and puts no fact only inside a diagram.",
+        "States the version rules accurately, including that breaking changes bump minor before 1.0.0, and the skill-version bump command.",
+        "Mentions the hand approval needed when github-actions[bot] opens the release PR."
+      ]
+    }
+  ]
+}
