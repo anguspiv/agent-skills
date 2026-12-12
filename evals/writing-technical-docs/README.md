@@ -56,6 +56,20 @@ items and adding nothing outside the template, and `references/adr.md`
 changed its opening-sentence and date rules. Those changes are untested,
 and eval 8 can no longer count as held out.
 
+**Humanizer pass (round 4, three evals).** The skill now loads the
+`humanizer` skill for its AI-tells pass instead of carrying its own copy.
+Evals 3, 4 and 6 were rewritten with humanizer loaded
+(`runs/with-humanizer-N.md`) and graded blind against the round 3
+with-skill documents: [grades-humanizer.md](grades-humanizer.md), where
+3-B, 4-A and 6-B are the humanizer runs. Scores: eval 3 10/11 both,
+eval 4 13/13 both, eval 6 11/13 with humanizer against 13/13 without, so
+34/37 against 36/37. The eval 6 loss is an invented clock-time example and
+an unsupported test claim. The grader found the humanizer documents
+easier to skim in evals 3 and 6. One run each is too few to call the
+difference. After grading, SKILL.md gained a line telling the writer to
+remove anything the humanizer pass added that the source does not
+support; that line is untested.
+
 **Known gaps.**
 - U5 (faithfulness) fails on six of nine with-skill documents: small
   unmarked inferences remain. Two of those (evals 0 and 3) are dates the

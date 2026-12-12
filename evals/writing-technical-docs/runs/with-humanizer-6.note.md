@@ -1,0 +1,4 @@
+- Added: the 09:00/10:00 offline example, worked out from the server rule in the facts.
+- Open: ADR 0007 is named but not linked; I do not know its path.
+- Open: the facts do not say what `<cursor>` is or where the client stores it.
+- Open: "no sync server" may need a word of explanation, since `/api/mutations` and `/api/changes` are server endpoints.

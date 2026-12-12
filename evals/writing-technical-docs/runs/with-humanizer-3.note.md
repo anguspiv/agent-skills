@@ -1,0 +1,5 @@
+- Placeholder: `<index-name>` in the `CREATE INDEX CONCURRENTLY` command; the notes give no name or migration number.
+- Added: the `CREATE INDEX CONCURRENTLY` statement itself, built from the expression in the notes.
+- Added: "only p50 was measured" as an unknown; the notes report p50 alone.
+- Open: decision 3 (debounce) has no recommendation in the notes; I defaulted to "measure first".
+- Open: the notes say "Dec 9-11" with no year; the report says "9 and 11 December" without one.
