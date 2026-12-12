@@ -15,12 +15,15 @@ on:
 
 concurrency:
   group: claude-code-review-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+  # Let a running review finish: the plugin reviews a PR only once, so a
+  # cancelled run would leave a partial review that is never redone.
+  cancel-in-progress: false
 
 jobs:
   review:
     if: github.event.pull_request.draft == false
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: read
       pull-requests: read
