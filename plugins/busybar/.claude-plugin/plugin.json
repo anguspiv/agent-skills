@@ -2,7 +2,7 @@
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "busybar",
   "displayName": "BUSY Bar",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Skills for connecting to, controlling, maintaining and building for a BUSY Bar desk display: connecting-to-a-bar.",
   "author": {
     "name": "Angus Perkerson",

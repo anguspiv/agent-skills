@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.3.0](https://github.com/anguspiv/agent-skills/compare/anguspiv-skills-v0.2.0...anguspiv-skills-v0.3.0) (2026-12-12)
+
+
+### Skills
+
+* **scoping-work:** add the cut-then-slice plan review skill ([#34](https://github.com/anguspiv/agent-skills/issues/34)) ([6556455](https://github.com/anguspiv/agent-skills/commit/6556455fc59e758fba9f4afc8c8ceaf8de7c4d89))
+* **simpsons-did-it:** add the use-extend-or-build research skill with evals ([e4c4eab](https://github.com/anguspiv/agent-skills/commit/e4c4eab22e50c9248fe4f09de04f647748ed677b))
+
+
+### Fixes
+
+* **simpsons-did-it:** resolve adversarial-review findings; held-out eval and per-assertion grades ([28cf16a](https://github.com/anguspiv/agent-skills/commit/28cf16aa85ab00b07a1174d0bd61d68067944c92))
+
 ## [0.2.0](https://github.com/anguspiv/agent-skills/compare/v0.1.0...v0.2.0) (2026-12-09)
 
 
