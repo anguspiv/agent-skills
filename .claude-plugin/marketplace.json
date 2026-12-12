@@ -10,14 +10,27 @@
     {
       "name": "anguspiv-skills",
       "source": "./plugins/anguspiv-skills",
-      "description": "Skills for AI coding agents by anguspiv: angusp-voice, typescript-standards, writing-issues.",
+      "description": "Skills for AI coding agents by anguspiv: angusp-voice, scoping-work, simpsons-did-it, typescript-standards, writing-issues.",
       "category": "development",
       "keywords": [
         "agent-skills",
         "skills",
         "angusp-voice",
+        "scoping-work",
+        "simpsons-did-it",
         "typescript-standards",
         "writing-issues"
+      ]
+    },
+    {
+      "name": "busybar",
+      "source": "./plugins/busybar",
+      "description": "Skills for connecting to, controlling, maintaining and building for a BUSY Bar desk display: connecting-to-a-bar.",
+      "category": "development",
+      "keywords": [
+        "agent-skills",
+        "skills",
+        "connecting-to-a-bar"
       ]
     }
   ]

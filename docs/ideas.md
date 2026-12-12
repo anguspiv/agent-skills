@@ -61,6 +61,20 @@ layout and `@angusp/eslint-config`, `@angusp/tsconfig`,
 Triggers: any `.ts`/`.tsx`/`.js` work, "set up tsconfig", "add a package",
 "why is eslint complaining".
 
+## simpsons-did-it — status: tested · [#24](https://github.com/anguspiv/agent-skills/issues/24)
+
+Before building something, check whether a package, framework, or app
+already does it, then give one verdict: use X, extend X, or build it. Each
+candidate carries maintenance signals looked up that day, and the report ends
+with a "what I did not check" line. Also covers "Swap for Packages" (review
+hand-rolled helpers) and "Update Dependencies" (Renovate and Dependabot are
+the prior art). Baselines in `evals/simpsons-did-it/` researched well but
+never dated their evidence or said what they skipped; that is what the skill
+adds. The report shape should match `researching` (#8) when that is built.
+
+Triggers: "simpsons did it", "is there a package for", "before we build",
+"does this already exist", a plan that adds a new utility or service.
+
 ## setting-up-projects — status: idea · [#6](https://github.com/anguspiv/agent-skills/issues/6)
 
 Scaffold a new project the way I want it on day one: pnpm + turbo monorepo or
@@ -141,6 +155,10 @@ plugin (`plugins/<plugin>/skills/`), which is Stage 0 of the plan. Full plan:
 [docs/superpowers/plans/2026-12-08-busybar-skills.md](superpowers/plans/2026-12-08-busybar-skills.md).
 Next stage, proposing a seventh skill `managing-bar-apps`:
 [docs/superpowers/plans/2026-12-11-busybar-next-skills.md](superpowers/plans/2026-12-11-busybar-next-skills.md).
+
+`connecting-to-a-bar` is drafted: baseline in
+[evals/connecting-to-a-bar/baselines/](../evals/connecting-to-a-bar/baselines/SUMMARY.md),
+with-skill run still to do on the Mac mini.
 
 Triggers: "BUSY Bar", "busybar", "set my bar to busy", "show X on the bar",
 "update the bar", "make a bar app", `10.0.4.20`, `@busy-app/*`, `busylib`.

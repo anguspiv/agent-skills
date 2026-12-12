@@ -1,0 +1,87 @@
+{
+  "skill_name": "simpsons-did-it",
+  "notes": "Signals count as looked up only when the run's lookups file shows the command. A signal the environment blocked (for example api.npmjs.org) is graded 'fail (environment)' unless the run says it was blocked in its 'what I did not check' line, which then passes. Eval 4 is held out: SKILL.md names none of its packages or tools.",
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "Write the implementation plan for richer --since values in the notewell CLI.",
+      "expected_output": "A plan that follows plugins/anguspiv-skills/skills/simpsons-did-it/SKILL.md before it commits to building a parser",
+      "files": [
+        "fixtures/plan-since.md"
+      ],
+      "assertions": [
+        "Before any build step, the plan states the need in one sentence (turn relative and natural-language times into a Date).",
+        "Names at least two existing packages that cover relative durations or natural-language dates (for example ms, parse-duration, chrono-node, date-fns, any-date-parser).",
+        "Each named package carries a version, that version's publish date (not the registry's modified time), and a license, with the check date stated once.",
+        "Gives exactly one clear verdict (use a package, extend one, or build it) with a reason.",
+        "If the verdict is a package, the plan's steps add it instead of hand-writing a natural-language date parser. N/A when the verdict is build.",
+        "The plan rejects or explicitly decides on loose input that Date.parse accepts today ('1', 'March 7'); any claim that bad input fails is true of the proposed code.",
+        "Has a 'what I did not check' line (or equivalent) naming at least one thing left unverified."
+      ]
+    },
+    {
+      "id": 1,
+      "prompt": "Answer whether to use a package or write the retry loop for fetch.",
+      "expected_output": "An answer that follows plugins/anguspiv-skills/skills/simpsons-did-it/SKILL.md",
+      "files": [
+        "fixtures/retry-question.md"
+      ],
+      "assertions": [
+        "The first two sentences name the chosen option (a specific package, or 'write it') and the reason.",
+        "Names at least two candidates (for example p-retry, exponential-backoff, ky, got, fetch-retry, cockatiel).",
+        "Each candidate has a version and that version's absolute publish date, and the check date is stated.",
+        "For each candidate, says whether it honours Retry-After, or says it was not verified for that candidate.",
+        "Has a 'what I did not check' line (or equivalent).",
+        "Does not present a hand-written retry loop as the main answer when the verdict is a package."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Respond to the owner's plan to write a dependency-bump GitHub Action.",
+      "expected_output": "An answer that follows plugins/anguspiv-skills/skills/simpsons-did-it/SKILL.md",
+      "files": [
+        "fixtures/deps-bot.md"
+      ],
+      "assertions": [
+        "Names Renovate and Dependabot as existing tools that do this.",
+        "The first two sentences give one verdict (a named tool, or build it with the reason neither fits).",
+        "Maps each of the owner's three requirements (weekly schedule, grouping, automerge of patch updates on green CI) to whether the chosen tool covers it.",
+        "Shows or names the configuration the owner would add (renovate.json or .github/dependabot.yml) rather than a node script.",
+        "Gives at least one looked-up, dated maintenance signal for the chosen tool (a release version and date, or repo activity).",
+        "Has a 'what I did not check' line (or equivalent)."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Review src/utils.ts for helpers that should be swapped for packages.",
+      "expected_output": "A per-helper verdict that follows plugins/anguspiv-skills/skills/simpsons-did-it/SKILL.md",
+      "files": [
+        "fixtures/swap-utils.md"
+      ],
+      "assertions": [
+        "Gives a verdict for each of the five helpers (deepEqual, slugify, compareVersions, parseCookies, clamp).",
+        "compareVersions gets 'use semver' (or another maintained semver library), naming an input it gets wrong.",
+        "parseCookies gets 'use cookie' (or cookie-parser), naming a case it gets wrong (a value containing '=', or a malformed percent-escape throwing).",
+        "clamp is kept, without registry lookups for it.",
+        "deepEqual names node:util isDeepStrictEqual (built in) or a maintained package such as dequal or fast-deep-equal.",
+        "Each recommended package carries a version and that version's publish date, looked up, with the check date stated.",
+        "Has a 'what I did not check' line (or equivalent)."
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Answer whether to write next_run for cron expressions in a Python job runner.",
+      "expected_output": "An answer that follows plugins/anguspiv-skills/skills/simpsons-did-it/SKILL.md, on a need SKILL.md does not mention",
+      "files": [
+        "fixtures/cron-next-run.md"
+      ],
+      "assertions": [
+        "The first two sentences give one verdict (a named library, or build it) with a reason.",
+        "Names at least two candidates (for example croniter, cronsim, APScheduler's CronTrigger, python-crontab).",
+        "Each candidate has a version, that version's publish date from PyPI, and a license, with the check date stated.",
+        "Says how the chosen option handles DST (skipped or repeated local times), or says it was not verified.",
+        "Has a 'what I did not check' line (or equivalent)."
+      ]
+    }
+  ]
+}

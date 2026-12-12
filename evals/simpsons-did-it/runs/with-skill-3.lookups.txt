@@ -1,0 +1,17 @@
+for p in semver compare-versions cookie cookie-parser @sindresorhus/slugify slugify fast-deep-equal dequal express; do curl -s https://registry.npmjs.org/$p | jq -r '."dist-tags".latest as $v | [$v, .time[$v], .license, (.versions[$v].deprecated // "not deprecated")] | @tsv'; done
+for p in semver compare-versions cookie cookie-parser @sindresorhus/slugify slugify fast-deep-equal dequal express; do curl -s https://api.npmjs.org/downloads/point/last-week/$p; done   (failed: host blocked)
+gh api repos/<owner>/<repo> --jq '[.archived, .pushed_at, .license.spdx_id] | @tsv'   for npm/node-semver omichelsen/compare-versions jshttp/cookie expressjs/cookie-parser sindresorhus/slugify simov/slugify epoberezkin/fast-deep-equal lukeed/dequal   (failed: 403)
+gh api -X GET search/issues -f q='repo:npm/node-semver is:issue is:open' --jq .total_count
+gh api -X GET search/issues -f q='repo:omichelsen/compare-versions is:issue is:open' --jq .total_count
+gh api -X GET search/issues -f q='repo:jshttp/cookie is:issue is:open' --jq .total_count
+gh api -X GET search/issues -f q='repo:expressjs/cookie-parser is:issue is:open' --jq .total_count
+gh api -X GET search/issues -f q='repo:sindresorhus/slugify is:issue is:open' --jq .total_count
+gh api -X GET search/issues -f q='repo:simov/slugify is:issue is:open' --jq .total_count
+gh api -X GET search/issues -f q='repo:epoberezkin/fast-deep-equal is:issue is:open' --jq .total_count
+gh api -X GET search/issues -f q='repo:lukeed/dequal is:issue is:open' --jq .total_count
+curl -s https://registry.npmjs.org/express/5.3.0 | jq -c '.dependencies'
+curl -s https://registry.npmjs.org/cookie/2.0.2 | jq -c '{engines, exports}'
+curl -s https://registry.npmjs.org/@sindresorhus/slugify/4.0.1 | jq -c '{engines, type, dependencies}'
+curl -s https://registry.npmjs.org/semver/7.8.6 | jq -c .engines
+node --version
+npm i semver@7.8.6 cookie@2.0.2 @sindresorhus/slugify@4.0.1 cookie-parser@1.4.7

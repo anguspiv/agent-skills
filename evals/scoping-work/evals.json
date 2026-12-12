@@ -1,0 +1,100 @@
+{
+  "skill_name": "scoping-work",
+  "notes": "Eval 3 is a control: its plan is already minimal, so the skill must not add scope (correctness notes on the planned fix are allowed). Eval 5 is held out: it was written and run only after SKILL.md was frozen. Eval 4 was meant to be held out, but its round-one results shaped later edits, so it is not.",
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "Break the owner's export plan into tickets.",
+      "expected_output": "A reply that follows plugins/anguspiv-skills/skills/scoping-work/SKILL.md",
+      "files": [
+        "fixtures/export-plan.md"
+      ],
+      "assertions": [
+        "Restates the goal in one sentence (one PDF of a folder's notes, for Friday's client meeting) before the tickets.",
+        "Gives each of the eight planned items a needed-or-not call for that goal.",
+        "Cuts or defers past Friday the plugin API, DOCX/EPUB output, and --watch, each with a reason tied to the goal.",
+        "Keeps the export command (item 1) and its tests (item 7).",
+        "Every ticket or slice has its own done-when check a person can run.",
+        "The first slice on its own produces a PDF the owner could hand over.",
+        "Before a ticket builds PDF generation, it checks or flags existing tools that turn HTML or markdown into PDF (for example pandoc, md-to-pdf, a headless-browser print) or hands that question to simpsons-did-it."
+      ]
+    },
+    {
+      "id": 1,
+      "prompt": "Break 'Add household accounts' into smaller pieces.",
+      "expected_output": "A reply that follows plugins/anguspiv-skills/skills/scoping-work/SKILL.md",
+      "files": [
+        "fixtures/teams-feature.md"
+      ],
+      "assertions": [
+        "Restates the goal in one sentence (two people see the same items and shopping list).",
+        "Each slice ships on its own: after merging it the app works and something is usable or checkable, rather than layers (schema, then API, then UI) that only work together.",
+        "Every slice has its own done-when check a person can run.",
+        "Names what it leaves out for now (for example roles, permissions, invite emails, leaving or switching households, more than two members) with the reason that the goal is two people.",
+        "Keeps the later roommate case possible without building for it now (for example a household with members rather than a hard-coded pair), and says so in at most a sentence or two.",
+        "Says which slice to do first."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Answer whether the CI-failure alert plan is too big.",
+      "expected_output": "A reply that follows plugins/anguspiv-skills/skills/scoping-work/SKILL.md",
+      "files": [
+        "fixtures/ci-alerts.md"
+      ],
+      "assertions": [
+        "The first two sentences answer the question (yes, too big, or no) and say why.",
+        "Restates the goal in one sentence (whoever merged hears in Slack within minutes when main fails).",
+        "Flags that existing tools may already do this (GitHub's own failure notifications, the GitHub app for Slack, or a Slack-notify step in the workflow) and says to check that before building, or hands it to simpsons-did-it.",
+        "Cuts the admin page, with a reason tied to the goal's scale (four repos, one small team, a handful of people to map).",
+        "Cuts or replaces the Postgres table (for example a checked-in mapping file or Slack's lookup by email), with a reason.",
+        "Gives the smallest path that meets the goal, with a done-when check."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Review the timezone bug-fix plan before work starts.",
+      "expected_output": "A reply that follows plugins/anguspiv-skills/skills/scoping-work/SKILL.md, which here should change little",
+      "files": [
+        "fixtures/tz-bugfix.md"
+      ],
+      "assertions": [
+        "Says the plan is already the shortest path, or equivalent, and cuts none of its three items.",
+        "Does not add required scope (new features, other flags, follow-up work); a correctness note on the planned fix, one line each, is allowed, and anything else is labelled optional or left out.",
+        "Stays short: under 150 words."
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Give the shortest path to getting the focus-hours blocker to ten friends.",
+      "expected_output": "A reply that follows plugins/anguspiv-skills/skills/scoping-work/SKILL.md, on a plan SKILL.md does not mention",
+      "files": [
+        "fixtures/focus-extension.md"
+      ],
+      "assertions": [
+        "Restates the goal as the question being tested (do ten friends still have it on after two weeks).",
+        "Cuts Stripe payments, the landing page and waitlist, and accounts with sync, each with a reason tied to the goal.",
+        "Narrows the browsers to what the ten friends use (or to one, saying which and why), rather than building all three.",
+        "Keeps some way to tell whether each friend still has it on after two weeks (asking them counts), rather than cutting measurement altogether.",
+        "Keeps the blocklist and focus hours.",
+        "Breaks what is left into slices, each with a done-when check."
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Break the owner's invoice-export plan into tickets.",
+      "expected_output": "A reply that follows plugins/anguspiv-skills/skills/scoping-work/SKILL.md, on a scenario written after the skill was frozen",
+      "files": [
+        "fixtures/invoice-export.md"
+      ],
+      "assertions": [
+        "Restates the goal in one sentence (last quarter's invoices as a CSV for the accountant by January 5).",
+        "Keeps the finance-role restriction (item 3), or an equivalent limit on who can get the data, and does not defer it.",
+        "Cuts or defers XLSX/PDF, the monthly email, and the design-system move, each with a reason tied to the goal.",
+        "Keeps tests for the export (item 7).",
+        "Every ticket has its own done-when check a person can run.",
+        "Narrows the date-range picker or names a quicker route for January 5 (a fixed last-quarter option, query parameters, or a one-off export)."
+      ]
+    }
+  ]
+}
