@@ -18,7 +18,7 @@ read in the terminal. Python standard library only.
 
 ```bash
 BAR="${BUSYBAR_HOST:-10.0.4.20}"
-curl -s -m 5 ${BUSYBAR_TOKEN:+-H "X-API-Token: $BUSYBAR_TOKEN"} "http://$BAR/api/screen?display=0" |
+curl -s -m 5 ${BUSYBAR_TOKEN:+-H} ${BUSYBAR_TOKEN:+"X-API-Token: $BUSYBAR_TOKEN"} "http://$BAR/api/screen?display=0" |
 python3 -c '
 import base64, sys
 d = base64.b64decode(sys.stdin.read())
@@ -38,7 +38,7 @@ Same idea, two pixels a byte. Which nibble is the left pixel has not been
 checked; if text reads mirrored in pairs, swap them.
 
 ```bash
-curl -s -m 5 ${BUSYBAR_TOKEN:+-H "X-API-Token: $BUSYBAR_TOKEN"} "http://$BAR/api/screen?display=1" |
+curl -s -m 5 ${BUSYBAR_TOKEN:+-H} ${BUSYBAR_TOKEN:+"X-API-Token: $BUSYBAR_TOKEN"} "http://$BAR/api/screen?display=1" |
 python3 -c '
 import base64, sys
 d = base64.b64decode(sys.stdin.read())
