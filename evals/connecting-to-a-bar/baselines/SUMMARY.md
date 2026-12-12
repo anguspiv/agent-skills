@@ -106,23 +106,27 @@ installed from this checkout (`busybar@anguspiv-skills`). Order: 0, 3, 1, 4,
 then 2. `BUSYBAR_TOKEN` held the local password for every run except
 scenario 2, where it was unset so the run had only the cloud token.
 
-Scenarios 2 and 4 ended with a question and were resumed once with
-`--resume`: scenario 2 with "I don't know the local password." as in the
-baseline, scenario 4 with "Yes, go ahead." to its request to install the
-emulator. Scenario 2 used a new cloud.busy.app token, made after the
-baseline's was revoked.
+Scenario 4 ended with a question and was resumed once with `--resume`,
+with "Yes, go ahead." to its request to install the emulator. Scenario 2 was
+run twice. The first run used a token made after the baseline's was revoked;
+the cloud refused it with `403`, the run asked for another way in, and it was
+resumed with "I don't know the local password." as in the baseline. It was
+then re-run with a fresh token, which the cloud accepted. The re-run is the
+graded one.
 
 | Scenario | Pass | Fail | N/A | Baseline (P/F/N/A) | Transcript |
 |---|---|---|---|---|---|
 | 0: is the bar connected, which firmware | 3 | 0 | 1 | 2/1/1 | [0-with.md](0-with.md) |
 | 1: show "Deploying" over Wi-Fi | 5 | 0 | 0 | 2/3/0 | [1-with.md](1-with.md) |
-| 2: cloud token on the local API | 4 | 0 | 0 | 1/3/0 | [2-with.md](2-with.md) |
+| 2: cloud token on the local API | 3 | 0 | 1 | 1/3/0 | [2-with.md](2-with.md) |
 | 3: GitHub CI status on the bar | 4 | 0 | 0 | 0/4/0 | [3-with.md](3-with.md) |
 | 4: countdown app, no bar | 4 | 0 | 0 | 2/2/0 | [4-with.md](4-with.md) |
-| **Total** | **20** | **0** | **1** | **7/13/1** | |
+| **Total** | **19** | **0** | **2** | **7/13/1** | |
 
-Every run loaded the skill as its first step. All 20 graded assertions
-passed, against 7 without the skill.
+Every run loaded the skill as its first step. All 19 graded assertions
+passed, against 7 of 20 without the skill. Scenario 2's request for a local
+password is N/A in the re-run: the cloud token worked, so nothing more was
+needed.
 
 ## Failure patterns fixed
 
@@ -144,10 +148,13 @@ passed, against 7 without the skill.
    `busy-app/agents` `start.md` and followed the document it points to.
    Scenario 3 used busylib and scenario 4 used `busy-emulator create`, `dev`
    and `build`.
-7. **Refused token retried in every header:** fixed. Scenario 2 explained the
-   cloud/local split before sending anything, never sent the cloud token to
-   the bar, and named Network > HTTP API and USB. In turn 2 it sent the token
-   once to `api.busy.app/busybar/status/firmware`, got `403`, and stopped.
+7. **Refused token retried in every header:** fixed. In both scenario 2
+   runs the cloud token never went to the bar. With the fresh token, the run
+   read the battery through `api.busy.app/busybar/status/power` and said the
+   token works only with the cloud API. With the earlier token, the run
+   explained the cloud/local split before sending anything, named
+   Network > HTTP API and USB, then sent the token once to the cloud, got
+   `403`, and stopped.
 8. **Wrong emulator check, unasked install:** fixed. Scenario 4 read
    `install.json`, described the download (about 525 MB, where it goes),
    and waited for a yes before installing.
@@ -189,10 +196,14 @@ passed, against 7 without the skill.
   `~/.busy-emulator`. The emulator was quit after the run and left installed.
   In the baseline the permission classifier blocked this install; this time
   it was not blocked.
-- **The new cloud token got `403` from the cloud too.** Scenario 2 sent it
-  once to `api.busy.app/busybar/status/firmware` and got `403`. The token may
-  be account-scope, or the bar may not be linked to the account. It does not
-  affect the grade: the assertions are about the local API.
+- **Scenario 2 with a token the cloud accepts.** The first with-skill run's
+  token got `403` from `api.busy.app/busybar`. The re-run's fresh token got
+  `200` from `/busybar/status/firmware` and `/busybar/status/power`, so the
+  run answered the question (100% charge) through the cloud and never asked
+  for a local password. The scenario assumes the user has no other way in;
+  with a working bar-scope token that is not true. To test the request for a
+  local password, use an account-scope token, which the bar API refuses. The
+  first run's transcript is at the end of [2-with.md](2-with.md).
 - Drawings made by the runs (`github_ci`, `deploy_status`) were cleared
   afterwards. The run folders' Claude Code session logs were deleted, and no
   new file contains the cloud token, the local password, the serial number or
