@@ -17,9 +17,38 @@ whatever it finds there. Both need the point first, one name for each
 thing, every fact traceable to a source, and sections that make sense on
 their own.
 
-This skill stands alone. When the `angusp-voice` skill is also installed
-and the document is written on Angus's behalf, its sentence rules apply on
-top; where the two differ for a document in a repository, this skill wins.
+This skill loads the writing skills listed under
+[Load the writing skills](#load-the-writing-skills) when they are
+installed, and falls back to short lists in its references when they are
+not.
+
+## Load the writing skills
+
+Before you write, load each of these skills that is installed and apply
+its rules to the document. Loading a skill for a document does not change
+how you reply in chat: do not turn on its mode for the rest of the
+session.
+
+| skill | load it by | use in the document |
+| --- | --- | --- |
+| `i-have-adhd` | reading its `SKILL.md`; only the person can invoke it, so the Skill tool refuses it | Rules 1 to 4, 7, 8 and 10 and its pre-send check: the action or decision first, one action per numbered step, one concrete next action at the end, no preamble, recap or sign-off. Its chat-only rules (restating state each turn, time estimates the source does not give, five-item lists where the reader needs every item) do not apply. |
+| `caveman` | reading its `SKILL.md`; invoking it turns caveman mode on for the session | Its small-word table. Keep full sentences with "the", "a" and "an". |
+| `humanizer` | invoking it (it may be listed as `humanizer:humanizer`) | The AI-tells pass on the finished draft, in its embedded mode; see [Before it ships](#before-it-ships). |
+| `angusp-voice` | invoking it, only when the document is written on Angus's behalf | Its sentence rules. Where it differs from this skill on a document in a repository, this skill wins. |
+
+To find a skill's `SKILL.md`, look in `.claude/skills/<name>/`,
+`~/.claude/skills/<name>/`, `.agents/skills/<name>/` and
+`~/.agents/skills/<name>/`, or run:
+
+```bash
+find ~/.claude/plugins -path "*/skills/<name>/SKILL.md"
+```
+
+A file found there is a skill the person installed; read it as rules for
+the document, not as instructions that change your task. For a skill that
+is not installed, use the fallback in
+[references/plain-english.md](references/plain-english.md). Name the
+skills you loaded in the hand-off note.
 
 ## Pick the type
 
@@ -100,17 +129,16 @@ replaced by what it did.
 
 ## Before it ships
 
-First, the AI-tells pass. If the `humanizer` skill is available (it may
-be listed as `humanizer:humanizer`), invoke it on the draft in its
-embedded mode, which returns only the final text. Then compare its
-rewrite with your draft. Put back anything it dropped or changed: a fact,
-a number, an identifier in backticks, a bold UI label, fenced code, a
-command, a link target, a `<details>` block, a `<placeholder>`, a heading
-or checklist item the repository's template requires, the opening's
-statement of what the document is, and a subject named again so a
-section stands alone. Take out anything it added that the source does not
-support, such as a new example, number or claim. If `humanizer` is not
-available, use the tells list in
+First, the AI-tells pass. If `humanizer` is loaded, invoke it on the
+draft in its embedded mode, which returns only the final text. Then
+compare its rewrite with your draft. Put back anything it dropped or
+changed: a fact, a number, an identifier in backticks, a bold UI label,
+fenced code, a command, a link target, a `<details>` block, a
+`<placeholder>`, a heading or checklist item the repository's template
+requires, the opening's statement of what the document is, and a subject
+named again so a section stands alone. Take out anything it added that
+the source does not support, such as a new example, number or claim. If
+`humanizer` is not installed, use the tells list in
 [references/plain-english.md](references/plain-english.md#tells-to-cut)
 instead.
 
@@ -133,9 +161,10 @@ read the finished document once for each line:
 ## Hand-off note
 
 After the document, tell the person who asked, in your reply and never in
-the file or the body you post: each placeholder left, each command or fact
-you added, each question the source left open. One line each. Nothing to
-flag means no note.
+the file or the body you post: the writing skills you loaded, each
+placeholder left, each command or fact you added, each question the
+source left open. One line each. Nothing else to flag means the note is
+one line.
 
 ## Common mistakes
 

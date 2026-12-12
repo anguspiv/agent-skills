@@ -70,6 +70,19 @@ one run each is too few to call the difference. After grading, SKILL.md gained a
 remove anything the humanizer pass added that the source does not
 support; that line is untested.
 
+**Loading the writing skills (round 5, three evals).** The skill now
+loads `i-have-adhd` (by reading its `SKILL.md`, since only the person can
+invoke it), `caveman` (by reading its `SKILL.md`, for the word table
+only), `humanizer` (invoked) and `angusp-voice` (invoked, only on Angus's
+behalf). Evals 2, 4 and 6 were rewritten with the first three installed
+(`runs/loaded-N.md`); the writer reported loading all three. They were
+graded blind against the round 3 with-skill documents:
+[grades-loaded.md](grades-loaded.md), where 2-A, 4-B and 6-B are the
+loaded runs. Scores: eval 2 11/12 both, eval 4 13/13 both, eval 6 12/13
+loaded against 11/13, so 36/38 against 35/38. As in round 4, a one-point
+gap is within grader noise; loading the skills neither clearly helped nor
+hurt. Both eval 2 runs add `gh run` commands the notes do not contain.
+
 **Known gaps.**
 - U5 (faithfulness) fails on six of nine with-skill documents: small
   unmarked inferences remain. Two of those (evals 0 and 3) are dates the

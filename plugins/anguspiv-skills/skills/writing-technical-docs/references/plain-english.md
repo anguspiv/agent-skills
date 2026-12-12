@@ -2,21 +2,18 @@
 
 Use this list in the final read of every document.
 
-The AI-tells pass belongs to the `humanizer` skill (blader/humanizer).
-SKILL.md loads it when it is installed; the [tells list](#tells-to-cut)
-below is the fallback for when it is not.
-
-Two other skills shaped these rules but are not loaded, because both are
-modes for chat replies that stay on for the rest of the session:
-`i-have-adhd` (ayghri/i-have-adhd) can only be turned on by the person,
-and `caveman` may drop articles, which breaks the grammar a document needs.
-Their rules that suit documents are kept here and in SKILL.md: one action
-per step and the point first, from `i-have-adhd`; the small-word swaps,
-from `caveman`, in full sentences with their articles.
+SKILL.md loads `i-have-adhd`, `caveman`, `humanizer` and `angusp-voice`
+when they are installed. The lists below are the fallback for each one
+that is not: the small-word table stands in for `caveman`, the
+[tells list](#tells-to-cut) for `humanizer`, and the
+[last check](#last-check) for the pre-send check of `i-have-adhd`. The
+grammar list applies either way, because none of those skills checks
+grammar.
 
 ## Small words
 
-Swap the long word when a short one means the same thing.
+Use this table only when `caveman` is not installed. Swap the long word
+when a short one means the same thing.
 
 | instead of | write |
 | --- | --- |

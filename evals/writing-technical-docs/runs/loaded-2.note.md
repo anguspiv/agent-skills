@@ -1,0 +1,5 @@
+- Skills loaded: `i-have-adhd` (read `~/.claude/skills/i-have-adhd/SKILL.md`), `caveman` (read its `SKILL.md` under `~/.claude/plugins/synced/.../skills/caveman/`), `humanizer` (invoked as `humanizer:humanizer`, embedded mode). `angusp-voice` is not installed.
+- Placeholder left: `<run-id>`, which the reader gets from step 5.
+- Commands added that the notes do not contain: `gh run list --workflow bar-smoke --limit 1` and `gh run rerun <run-id>` for "re-run the latest bar-smoke workflow". The **Actions** tab works too.
+- Open question: the notes give no check for the Mac mini runner after its `.env` changes. Is there one (for example `pnpm bar:whoami` from `~/busybar-runner`), or does the next nightly run show it?
+- Open question: where `.env` lives in the clone (I wrote "at the root of your clone").
