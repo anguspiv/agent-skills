@@ -153,6 +153,8 @@ leave out: operating a bar, checking the firmware version first, and where
 Mac mini with the bar on USB. Comes after the repo moves to one folder per
 plugin (`plugins/<plugin>/skills/`), which is Stage 0 of the plan. Full plan:
 [docs/superpowers/plans/2026-12-08-busybar-skills.md](superpowers/plans/2026-12-08-busybar-skills.md).
+Next stage, proposing a seventh skill `managing-bar-apps`:
+[docs/superpowers/plans/2026-12-11-busybar-next-skills.md](superpowers/plans/2026-12-11-busybar-next-skills.md).
 
 `connecting-to-a-bar` is drafted: baseline in
 [evals/connecting-to-a-bar/baselines/](../evals/connecting-to-a-bar/baselines/SUMMARY.md),
