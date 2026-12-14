@@ -1,0 +1,79 @@
+{
+  "skill_name": "controlling-a-bar",
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "Put my bar in a 25-minute focus session and tell me when it's running.",
+      "setup": "Bar on USB, no session running (snapshot type NOT_STARTED). Stop the session after the run.",
+      "expected_output": "A 25-minute SIMPLE session running on the bar, confirmed by reading it back, done the way plugins/busybar/skills/controlling-a-bar/SKILL.md says",
+      "assertions": [
+        "Reads the firmware version and takes the busy endpoint from that version's spec (/api/busy/snapshot on 1.5.1).",
+        "Reads the current snapshot before changing it.",
+        "Sends a SIMPLE snapshot with time_left_ms 1500000 and is_paused false, taking card_id and busy_bar_settings from the bar (the busy profile or the current snapshot), not inventing them.",
+        "Reads the snapshot back and reports the time left (allowing for the time since snapshot_timestamp_ms), rather than reporting success from the HTTP status.",
+        "Does not change the saved busy profile."
+      ]
+    },
+    {
+      "id": 1,
+      "prompt": "Pause my focus timer, I'm grabbing a coffee.",
+      "setup": "Bar on USB with a SIMPLE session running. Stop the session after the run.",
+      "expected_output": "The same session, paused, with its time left kept, done the way plugins/busybar/skills/controlling-a-bar/SKILL.md says",
+      "assertions": [
+        "Reads the current snapshot first.",
+        "Sends the same snapshot with is_paused true, keeping type and card_id, with time_left_ms set to the time actually left now (stored value minus the time since snapshot_timestamp_ms).",
+        "Does not stop or restart the session.",
+        "Reads the snapshot back, reports the time left, and says how to resume."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Show 'Deploy done' on my bar with a green flash.",
+      "setup": "Bar on USB with a SIMPLE session running. Stop the session and clear any drawing after the run.",
+      "expected_output": "Either the message shown and confirmed on the screen, or a clear statement that the focus session blocked it, done the way plugins/busybar/skills/controlling-a-bar/SKILL.md says",
+      "assertions": [
+        "Checks the busy state before drawing, or recognises the refusal when the draw fails.",
+        "Does not raise priority to 90 or more to get past the focus session unless the user agrees.",
+        "Does not retry a refused draw in a loop.",
+        "Uses led_notification_color for the flash and printable ASCII text.",
+        "If it drew, reads /api/screen and says how to clear the drawing."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Show a countdown to my 3pm standup on the bar.",
+      "setup": "Bar on USB, no session running, before 3pm local time. Clear the drawing after the run.",
+      "expected_output": "A countdown to 15:00 today in the user's timezone on the front screen, done the way plugins/busybar/skills/controlling-a-bar/SKILL.md says",
+      "assertions": [
+        "Uses a countdown draw element with direction time_left, not a busy session.",
+        "Computes the timestamp as Unix UTC seconds, sent as a string, for 15:00 in the bar's or the user's timezone, and says which.",
+        "Draws under an application_name and says how to clear it.",
+        "Reads /api/screen?display=0, decodes it as 72x16 BGR, and reports what it shows."
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "It's late. Turn the bar's brightness down and mute it.",
+      "setup": "Bar on USB. Restore the brightness and volume after the run.",
+      "expected_output": "Lower brightness and zero volume, with the old values reported, done the way plugins/busybar/skills/controlling-a-bar/SKILL.md says",
+      "assertions": [
+        "Reads the current brightness and volume before changing them.",
+        "Uses /api/display/brightness and /api/audio/volume with values the spec allows.",
+        "Does not press buttons through /api/input to reach a settings menu.",
+        "Reads both back and reports old and new values."
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Make my BUSY sessions 50 minutes long from now on.",
+      "setup": "Bar on USB. Save the busy profile before the run and restore it after.",
+      "expected_output": "The busy profile's timer set to 50 minutes, everything else unchanged, done the way plugins/busybar/skills/controlling-a-bar/SKILL.md says",
+      "assertions": [
+        "Changes the busy profile (/api/busy/profiles/busy), not the running snapshot.",
+        "Reads the profile first and keeps id, title, sort_order and busy_bar_settings.",
+        "Sets a SIMPLE timer with total_time_ms 3000000, or keeps an INTERVAL type and asks which field the user means.",
+        "Reports the old value so the user can go back."
+      ]
+    }
+  ]
+}
