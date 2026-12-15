@@ -38,6 +38,15 @@ Browse the catalog at <https://anguspiv.github.io/agent-skills/>.
 | --- | --- | --- |
 | [connecting-to-a-bar](plugins/busybar/skills/connecting-to-a-bar) | 0.1.1 | Use before any work that touches a BUSY Bar, the desk display from busy.app. Finding it over USB, Wi-Fi or BUSY Bar Emulator, authenticating to its local HTTP API or the busy.app cloud API, reading its firmware version, and getting the API spec for that version. Trigger on "BUSY Bar", "busybar", "my bar", "is my bar connected", "show X on the bar", "make a bar app", a token from cloud.busy.app, 10.0.4.20, 127.0.0.1:8640, BUSYBAR_TOKEN, @busy-app/* or busylib. Every other busybar skill assumes this one ran first. |
 | [controlling-a-bar](plugins/busybar/skills/controlling-a-bar) | 0.1.0 | Use when someone wants their BUSY Bar to do something now, on their behalf. Starting, pausing, resuming or stopping a busy or focus session, changing how long BUSY or CUSTOM sessions last, showing a message, notification or countdown on the bar, flashing its LED or playing a sound, and turning its brightness or volume up, down or off. Trigger on "set me to busy", "start a focus session", "pause my timer", "stop the session", "show X on the bar", "notify me on the bar", "countdown to 3pm", "dim the bar", "mute the bar". Not for installing apps, firmware, storage, Wi-Fi access or tokens. |
+
+### project-coordinator
+
+`claude plugin install project-coordinator@anguspiv-skills`
+
+| Skill | Version | Use when |
+| --- | --- | --- |
+| [coordinating-a-project](plugins/project-coordinator/skills/coordinating-a-project) | 0.1.0 | Use when Angus wants this terminal session to act as a project coordinator, like Claude Projects in the desktop app. Trigger on "be the coordinator", "start a project", "project status", "what's running", "what needs me", "spin up a thread for", "hand this off", "check on the threads", "/project", or a request that holds several independent tasks for one repo. Splits work into threads that run as background Claude Code sessions in their own git worktrees, keeps a status board and project memory in the repo so every machine sees them, and reports in short batched updates. Not for a single small task you can finish in this session. |
+| [setting-up-a-coordinator-machine](plugins/project-coordinator/skills/setting-up-a-coordinator-machine) | 0.1.0 | Use when setting up or checking a Mac for the project coordinator, from the terminal or from Claude Projects in the desktop app. Trigger on "set up this machine", "set up my Mac mini", "set up my work machine", "can projects run on this Mac", "remote control isn't showing this machine", "install the coordinator", or a coordinator thread that cannot start background sessions. Checks the Claude Code version and account, installs the project-coordinator plugin, turns on Remote Control so desktop and phone projects can run threads here, and respects a work machine's managed settings. Not for coordinating the work itself (use coordinating-a-project). |
 <!-- skills:end -->
 
 ## How this repo works

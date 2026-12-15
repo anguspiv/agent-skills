@@ -18,6 +18,11 @@ const PLUGINS = {
     summary: 'Skills for connecting to, controlling, maintaining and building for a BUSY Bar desk display',
     category: 'development',
   },
+  'project-coordinator': {
+    displayName: 'Project coordinator',
+    summary: 'A Claude Projects style coordinator for the Claude Code CLI: background threads in worktrees, a status board and project memory in the repo, and Mac setup for Remote Control',
+    category: 'development',
+  },
 };
 
 export const hasPluginMeta = (name) => Object.hasOwn(PLUGINS, name);

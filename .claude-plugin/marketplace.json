@@ -34,6 +34,18 @@
         "connecting-to-a-bar",
         "controlling-a-bar"
       ]
+    },
+    {
+      "name": "project-coordinator",
+      "source": "./plugins/project-coordinator",
+      "description": "A Claude Projects style coordinator for the Claude Code CLI: background threads in worktrees, a status board and project memory in the repo, and Mac setup for Remote Control: coordinating-a-project, setting-up-a-coordinator-machine.",
+      "category": "development",
+      "keywords": [
+        "agent-skills",
+        "skills",
+        "coordinating-a-project",
+        "setting-up-a-coordinator-machine"
+      ]
     }
   ]
 }
