@@ -81,6 +81,11 @@ npx skills add anguspiv/agent-skills</code></pre>
           <p>Use before any work that touches a BUSY Bar, the desk display from busy.app. Finding it over USB, Wi-Fi or BUSY Bar Emulator, authenticating to its local HTTP API or the busy.app cloud API, reading its firmware version, and getting the API spec for that version. Trigger on &quot;BUSY Bar&quot;, &quot;busybar&quot;, &quot;my bar&quot;, &quot;is my bar connected&quot;, &quot;show X on the bar&quot;, &quot;make a bar app&quot;, a token from cloud.busy.app, 10.0.4.20, 127.0.0.1:8640, BUSYBAR_TOKEN, @busy-app/* or busylib. Every other busybar skill assumes this one ran first.</p>
           <pre><code>npx skills add anguspiv/agent-skills@connecting-to-a-bar</code></pre>
         </article>
+        <article class="card" id="controlling-a-bar">
+          <h4><a href="https://github.com/anguspiv/agent-skills/tree/main/plugins/busybar/skills/controlling-a-bar">controlling-a-bar</a> <span class="v">v0.1.0</span></h4>
+          <p>Use when someone wants their BUSY Bar to do something now, on their behalf. Starting, pausing, resuming or stopping a busy or focus session, changing how long BUSY or CUSTOM sessions last, showing a message, notification or countdown on the bar, flashing its LED or playing a sound, and turning its brightness or volume up, down or off. Trigger on &quot;set me to busy&quot;, &quot;start a focus session&quot;, &quot;pause my timer&quot;, &quot;stop the session&quot;, &quot;show X on the bar&quot;, &quot;notify me on the bar&quot;, &quot;countdown to 3pm&quot;, &quot;dim the bar&quot;, &quot;mute the bar&quot;. Not for installing apps, firmware, storage, Wi-Fi access or tokens.</p>
+          <pre><code>npx skills add anguspiv/agent-skills@controlling-a-bar</code></pre>
+        </article>
       </section>
 
     <footer>

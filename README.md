@@ -37,6 +37,7 @@ Browse the catalog at <https://anguspiv.github.io/agent-skills/>.
 | Skill | Version | Use when |
 | --- | --- | --- |
 | [connecting-to-a-bar](plugins/busybar/skills/connecting-to-a-bar) | 0.1.1 | Use before any work that touches a BUSY Bar, the desk display from busy.app. Finding it over USB, Wi-Fi or BUSY Bar Emulator, authenticating to its local HTTP API or the busy.app cloud API, reading its firmware version, and getting the API spec for that version. Trigger on "BUSY Bar", "busybar", "my bar", "is my bar connected", "show X on the bar", "make a bar app", a token from cloud.busy.app, 10.0.4.20, 127.0.0.1:8640, BUSYBAR_TOKEN, @busy-app/* or busylib. Every other busybar skill assumes this one ran first. |
+| [controlling-a-bar](plugins/busybar/skills/controlling-a-bar) | 0.1.0 | Use when someone wants their BUSY Bar to do something now, on their behalf. Starting, pausing, resuming or stopping a busy or focus session, changing how long BUSY or CUSTOM sessions last, showing a message, notification or countdown on the bar, flashing its LED or playing a sound, and turning its brightness or volume up, down or off. Trigger on "set me to busy", "start a focus session", "pause my timer", "stop the session", "show X on the bar", "notify me on the bar", "countdown to 3pm", "dim the bar", "mute the bar". Not for installing apps, firmware, storage, Wi-Fi access or tokens. |
 <!-- skills:end -->
 
 ## How this repo works
