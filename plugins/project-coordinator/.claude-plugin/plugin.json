@@ -2,7 +2,7 @@
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "project-coordinator",
   "displayName": "Project coordinator",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "A Claude Projects style coordinator for the Claude Code CLI: background threads in worktrees, a status board and project memory in the repo, and Mac setup for Remote Control: coordinating-a-project, setting-up-a-coordinator-machine.",
   "author": {
     "name": "Angus Perkerson",
