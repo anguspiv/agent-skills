@@ -25,6 +25,17 @@
           "jsonpath": "$.version"
         }
       ]
+    },
+    "plugins/project-coordinator": {
+      "component": "project-coordinator",
+      "package-name": "project-coordinator",
+      "extra-files": [
+        {
+          "type": "json",
+          "path": ".claude-plugin/plugin.json",
+          "jsonpath": "$.version"
+        }
+      ]
     }
   },
   "changelog-sections": [

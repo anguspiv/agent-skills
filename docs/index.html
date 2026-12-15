@@ -34,6 +34,7 @@
 claude plugin marketplace add anguspiv/agent-skills
 claude plugin install anguspiv-skills@anguspiv-skills
 claude plugin install busybar@anguspiv-skills
+claude plugin install project-coordinator@anguspiv-skills
 
 # skills.sh (Claude Code, Cursor, Codex, OpenCode, …)
 npx skills add anguspiv/agent-skills</code></pre>
@@ -85,6 +86,20 @@ npx skills add anguspiv/agent-skills</code></pre>
           <h4><a href="https://github.com/anguspiv/agent-skills/tree/main/plugins/busybar/skills/controlling-a-bar">controlling-a-bar</a> <span class="v">v0.1.0</span></h4>
           <p>Use when someone wants their BUSY Bar to do something now, on their behalf. Starting, pausing, resuming or stopping a busy or focus session, changing how long BUSY or CUSTOM sessions last, showing a message, notification or countdown on the bar, flashing its LED or playing a sound, and turning its brightness or volume up, down or off. Trigger on &quot;set me to busy&quot;, &quot;start a focus session&quot;, &quot;pause my timer&quot;, &quot;stop the session&quot;, &quot;show X on the bar&quot;, &quot;notify me on the bar&quot;, &quot;countdown to 3pm&quot;, &quot;dim the bar&quot;, &quot;mute the bar&quot;. Not for installing apps, firmware, storage, Wi-Fi access or tokens.</p>
           <pre><code>npx skills add anguspiv/agent-skills@controlling-a-bar</code></pre>
+        </article>
+      </section>
+      <section id="plugin-project-coordinator">
+        <h3>project-coordinator</h3>
+        <pre><code>claude plugin install project-coordinator@anguspiv-skills</code></pre>
+        <article class="card" id="coordinating-a-project">
+          <h4><a href="https://github.com/anguspiv/agent-skills/tree/main/plugins/project-coordinator/skills/coordinating-a-project">coordinating-a-project</a> <span class="v">v0.1.0</span></h4>
+          <p>Use when Angus wants this terminal session to act as a project coordinator, like Claude Projects in the desktop app. Trigger on &quot;be the coordinator&quot;, &quot;start a project&quot;, &quot;project status&quot;, &quot;what&#39;s running&quot;, &quot;what needs me&quot;, &quot;spin up a thread for&quot;, &quot;hand this off&quot;, &quot;check on the threads&quot;, &quot;/project&quot;, or a request that holds several independent tasks for one repo. Splits work into threads that run as background Claude Code sessions in their own git worktrees, keeps a status board and project memory in the repo so every machine sees them, and reports in short batched updates. Not for a single small task you can finish in this session.</p>
+          <pre><code>npx skills add anguspiv/agent-skills@coordinating-a-project</code></pre>
+        </article>
+        <article class="card" id="setting-up-a-coordinator-machine">
+          <h4><a href="https://github.com/anguspiv/agent-skills/tree/main/plugins/project-coordinator/skills/setting-up-a-coordinator-machine">setting-up-a-coordinator-machine</a> <span class="v">v0.1.0</span></h4>
+          <p>Use when setting up or checking a Mac for the project coordinator, from the terminal or from Claude Projects in the desktop app. Trigger on &quot;set up this machine&quot;, &quot;set up my Mac mini&quot;, &quot;set up my work machine&quot;, &quot;can projects run on this Mac&quot;, &quot;remote control isn&#39;t showing this machine&quot;, &quot;install the coordinator&quot;, or a coordinator thread that cannot start background sessions. Checks the Claude Code version and account, installs the project-coordinator plugin, turns on Remote Control so desktop and phone projects can run threads here, and respects a work machine&#39;s managed settings. Not for coordinating the work itself (use coordinating-a-project).</p>
+          <pre><code>npx skills add anguspiv/agent-skills@setting-up-a-coordinator-machine</code></pre>
         </article>
       </section>
 
