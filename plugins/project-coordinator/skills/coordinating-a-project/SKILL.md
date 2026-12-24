@@ -85,11 +85,14 @@ updated: <ISO time>
    Where `PROJECT.md` sets model rules, those win. If a thread misses its
    done-when check because its reasoning was weak, rerun it one model up and
    log the change.
-4. If the thread will compile or install a lot, compare `df -h .` with the
-   size of an existing build folder in that repository, times the number of
-   copies it will build. If that leaves less than 20 GB free, tell the person
-   before starting. Have the brief say to share one build folder between
-   copies, and to report its path and size at the end instead of deleting it.
+4. If the thread will compile or install a lot, check the disk first. Take
+   the free space where it will build (`df -h <repository>`), and subtract
+   what running threads and this one will still build: the size of an existing
+   build folder there, times the number of copies. If less than 20 GB would be
+   left, or there is no build folder to measure, give the person the numbers
+   and wait for their answer before starting. Have the brief say to share one
+   build folder, inside the thread's own worktree, between its copies, and to
+   report its path and size at the end instead of deleting it.
 5. Start it from the worktree it will edit, so it never has to ask to move:
    - `PROJECT.md` has `launch:`: run that, filled in.
    - The code is in this repository:
@@ -105,8 +108,9 @@ updated: <ISO time>
    model, effort and why, the worktree branch and `hostname -s`.
 
    If it prints "Workspace not trusted", set `state: waiting` and ask the
-   person to run `claude` in that folder once and accept. The choice is
-   theirs, so do not accept it for them or switch to a fallback.
+   person to run `claude` once in the folder it names, giving the full path,
+   and accept. The choice is theirs, so do not accept it for them or switch to
+   a fallback. When they say it is done, run the same command again.
 6. Fallbacks, in order, when `claude --bg` is missing (Claude Code too old):
    the Agent tool with `isolation: "worktree"` and `run_in_background: true`;
    then `claude -w <slug> --tmux` for the person to watch. Use agent teams
@@ -135,29 +139,42 @@ Ask the person first if the answer changes their goal or cannot be undone.
 
 ## Clearing finished threads
 
-When a thread reaches `review`, measure its build output (`du -sh`), since a
-review can take days. If it is over 1 GB, ask the person whether to free it:
-give the size, and say the next build there starts from scratch. Put it under
-"Waiting on you" on the board. After their yes for that thread, and once
-nothing is building there, run the build tool's own clean command
-(`cargo clean`, `./gradlew clean`). Keep the session, worktree and branch, and
-log the space freed. If they say no, log that and do not ask again.
+Clearing deletes files, so ask first, every time. Name the thread, what will
+be deleted and its size, and wait for a yes for that thread. Log a no and do
+not repeat that question; a no at `review` still allows one question at
+`done`. Put the question under "Waiting on you" on the board. Only touch sessions recorded in this
+project's thread files whose `machine` is this one; for the others, say which
+machine has to do it.
 
-When a thread reaches `done` or `stopped`, and when the person asks to tidy
-up, clear its background session. Only touch sessions recorded in this
-project's thread files.
+**At `review`: build output only.** A review can take days, so measure the
+build folder the thread reported (`du -sh`). If it is outside this thread's
+worktree or another thread uses it, leave it and tell the person. Otherwise,
+if it is over 1 GB, ask whether to free it, and say the next build there
+starts from scratch. After their yes:
 
-1. Check that nothing would be lost: its PR is merged or its result file
-   exists, and `git -C <worktree> status --short` prints nothing.
-2. `claude stop <id>` if it still runs, then `claude rm <id>`. This removes
-   the session from the list and deletes the worktree Claude made for it; the
-   conversation can still be resumed. Remove a worktree that a `launch:`
-   command made with that same tool.
-3. Log `cleared` in the thread file.
+1. Check that nothing is building there.
+2. Run the build tool's own clean command (`cargo clean`, `./gradlew clean`)
+   from that worktree, pointed at that folder. Keep the session, worktree and
+   branch.
+3. Measure again and log the space freed.
 
-If a check fails or `claude rm` refuses, leave it, set `state: waiting`, and
-tell the person what is unsaved. Use `--discard-unpushed` or
-`--force-remove-worktree` only after their yes for that thread.
+**At `done` or `stopped`, or when the person asks to tidy up: the session and
+its worktree.** Before asking, check that nothing would be lost:
+
+- its PR is merged, or its result file exists outside the worktree;
+- `git -C <worktree> status --short --ignored` lists only build output and
+  installed dependencies;
+- every commit is on the remote or in the merged PR.
+
+If a check fails, tell the person what is unsaved and leave the thread as it
+is. After their yes, `claude stop <id>` if it still runs, then
+`claude rm <id>`. This removes the session from the list and deletes the
+worktree Claude made for it; the conversation can still be resumed. Remove a
+worktree that a `launch:` command made with that same tool. Log `cleared` in
+the thread file.
+
+If `claude rm` refuses, report why. Use `--discard-unpushed` or
+`--force-remove-worktree` only after a separate yes for that thread.
 
 ## The board
 
