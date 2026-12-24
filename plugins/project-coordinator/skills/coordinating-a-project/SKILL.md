@@ -71,7 +71,7 @@ updated: <ISO time>
 2. Write the brief the way you would brief a colleague who has not read this
    chat: the goal, the files or docs worth reading, what is ruled out, the
    done-when check, and how to finish (push the branch and open a draft PR,
-   or write the result to a named file). End the brief with: "When you
+   or write the result to a named file outside the worktree). End the brief with: "When you
    finish or get blocked, end with a one-paragraph summary that starts with
    DONE, BLOCKED or QUESTION."
 3. Pick the model and effort from the task, not from habit:
@@ -89,8 +89,8 @@ updated: <ISO time>
    the free space where it will build (`df -h <repository>`), and subtract
    what running threads and this one will still build: the size of an existing
    build folder there, times the number of copies. If less than 20 GB would be
-   left, or there is no build folder to measure, give the person the numbers
-   and wait for their answer before starting. Have the brief say to share one
+   left, or there is nothing to measure and less than 100 GB is free, give the
+   person the numbers and wait for their answer before starting. Have the brief say to share one
    build folder, inside the thread's own worktree, between its copies, and to
    report its path and size at the end instead of deleting it.
 5. Start it from the worktree it will edit, so it never has to ask to move:
@@ -124,57 +124,65 @@ When the person asks for status, and before every reply about the work:
 ```bash
 claude agents --json --all --cwd "$(git rev-parse --show-toplevel)"
 claude logs <id>            # recent output of one thread
-gh pr list --head <branch>  # if the thread opens PRs
+gh pr list --state all --head <branch>  # if the thread opens PRs
 ```
 
+For a thread in another repository, use that repository's root for `--cwd` and
+run `gh` there.
+
 Map what you see onto the thread's `state`: running is `working`; asking for
-permission or input is `waiting`; a summary starting DONE with a PR is
-`review`; a merged PR is `done`; QUESTION or BLOCKED is `waiting`; an exit with
+permission or input is `waiting`; a summary starting DONE is `review`, or
+`done` once the person has accepted a result that has no PR; a merged PR is `done`; QUESTION or BLOCKED is `waiting`; an exit with
 an error is `failed`. A thread whose machine is not this one is shown from
 its file only: say which machine runs it.
 
 To answer a waiting thread, `claude attach <id>` is for the person; you send
 the answer by resuming it: `claude --bg --resume <session-id> "<answer>"`.
+If it says it started a copy, record the new id.
 Ask the person first if the answer changes their goal or cannot be undone.
 
 ## Clearing finished threads
 
 Clearing deletes files, so ask first, every time. Name the thread, what will
 be deleted and its size, and wait for a yes for that thread. Log a no and do
-not repeat that question; a no at `review` still allows one question at
-`done`. Put the question under "Waiting on you" on the board. Only touch sessions recorded in this
+not ask again, except once more at `done` after a no at `review`, or when the
+person asks to tidy up; that request is not itself the yes. Put the question
+under "Waiting on you" on the board. Only touch sessions recorded in this
 project's thread files whose `machine` is this one; for the others, say which
 machine has to do it.
 
-**At `review`: build output only.** A review can take days, so measure the
-build folder the thread reported (`du -sh`). If it is outside this thread's
-worktree or another thread uses it, leave it and tell the person. Otherwise,
-if it is over 1 GB, ask whether to free it, and say the next build there
-starts from scratch. After their yes:
+**At `review`: build output only.** A review can take days, so log the build
+folder the thread reported and measure it (`du -sh`). If its real path
+(`realpath`) is outside this thread's worktree, or another thread uses it,
+leave it and tell the person. Otherwise, if it is over 1 GB, ask whether to
+free it, and say the next build there starts from scratch. After their yes:
 
 1. Check that nothing is building there.
-2. Run the build tool's own clean command (`cargo clean`, `./gradlew clean`)
-   from that worktree, pointed at that folder. Keep the session, worktree and
+2. From that worktree, run the build tool's own clean command (`cargo clean`,
+   `./gradlew clean`) for that folder. If there is none, or it would delete
+   more than that folder, ask how to proceed. Keep the session, worktree and
    branch.
 3. Measure again and log the space freed.
 
-**At `done` or `stopped`, or when the person asks to tidy up: the session and
-its worktree.** Before asking, check that nothing would be lost:
+**At `done`, `stopped` or `failed`, or when the person asks to tidy up: the
+session and its worktree.** Before asking, check what would be lost:
 
 - its PR is merged, or its result file exists outside the worktree;
 - `git -C <worktree> status --short --ignored` lists only build output and
   installed dependencies;
-- every commit is on the remote or in the merged PR.
+- `git -C <worktree> log --oneline HEAD --not --remotes` prints nothing, or
+  HEAD is the merged PR's last commit (`gh pr view <pr> --json headRefOid`).
 
-If a check fails, tell the person what is unsaved and leave the thread as it
-is. After their yes, `claude stop <id>` if it still runs, then
-`claude rm <id>`. This removes the session from the list and deletes the
-worktree Claude made for it; the conversation can still be resumed. Remove a
-worktree that a `launch:` command made with that same tool. Log `cleared` in
-the thread file.
+If a check fails, list exactly what would be lost in the question. After their
+yes, run the checks again, and ask again if anything changed. Then
+`claude stop <id>` if it still runs, and `claude rm <id>`. This removes the
+session from the list and deletes the worktree Claude made for it; the
+conversation can still be resumed. Remove a worktree that a `launch:` command
+made with that same tool, naming only that worktree, never with a command that
+sweeps several. Log `cleared` in the thread file.
 
-If `claude rm` refuses, report why. Use `--discard-unpushed` or
-`--force-remove-worktree` only after a separate yes for that thread.
+If either refuses, report why. Use a force or discard option, or delete by
+hand, only after a separate yes for that thread.
 
 ## The board
 
