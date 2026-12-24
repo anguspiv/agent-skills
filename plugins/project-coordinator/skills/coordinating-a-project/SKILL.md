@@ -175,13 +175,14 @@ session and its worktree.** Before asking, check what would be lost:
 - `git -C <worktree> log --oneline HEAD --not --remotes` prints nothing, or
   HEAD is the merged PR's last commit (`gh pr view <pr> --json headRefOid`).
 
-If a check fails, list exactly what would be lost in the question. After their
-yes, run the checks again, and ask again if anything changed. Then
-`claude stop <id>` if it still runs, and `claude rm <id>`. This removes the
-session from the list and deletes the worktree Claude made for it; the
-conversation can still be resumed. Remove a worktree that a `launch:` command
-made with that same tool, naming only that worktree, never with a command that
-sweeps several. Log `cleared` in the thread file.
+If a check fails or the thread is still working, say so in the question and
+list exactly what would be lost. After their yes, run the checks again, and
+ask again if anything changed. Then `claude stop <id>` if it still runs, and
+`claude rm <id>`. This removes the session from the list and deletes the
+worktree Claude made for it; the conversation can still be resumed. Remove a
+worktree that a `launch:` command made with that same tool, naming only that
+worktree, never with a command that sweeps several. Log `cleared` in the
+thread file.
 
 If either refuses, report why. Use a force or discard option, or delete by
 hand, only after a separate yes for that thread.
