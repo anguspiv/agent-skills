@@ -89,7 +89,7 @@ updated: <ISO time>
    size of an existing build folder in that repository, times the number of
    copies it will build. If that leaves less than 20 GB free, tell the person
    before starting. Have the brief say to share one build folder between
-   copies and to delete its build output once the results are recorded.
+   copies, and to report its path and size at the end instead of deleting it.
 5. Start it from the worktree it will edit, so it never has to ask to move:
    - `PROJECT.md` has `launch:`: run that, filled in.
    - The code is in this repository:
@@ -135,11 +135,13 @@ Ask the person first if the answer changes their goal or cannot be undone.
 
 ## Clearing finished threads
 
-When a thread reaches `review`, free its build output and keep everything
-else, since a review can take days. In its worktree, once nothing is building,
-run the build tool's own clean command (`cargo clean`, `./gradlew clean`), or
-delete a dependency folder that git ignores (`node_modules`). Log the space
-freed.
+When a thread reaches `review`, measure its build output (`du -sh`), since a
+review can take days. If it is over 1 GB, ask the person whether to free it:
+give the size, and say the next build there starts from scratch. Put it under
+"Waiting on you" on the board. After their yes for that thread, and once
+nothing is building there, run the build tool's own clean command
+(`cargo clean`, `./gradlew clean`). Keep the session, worktree and branch, and
+log the space freed. If they say no, log that and do not ask again.
 
 When a thread reaches `done` or `stopped`, and when the person asks to tidy
 up, clear its background session. Only touch sessions recorded in this
