@@ -70,10 +70,10 @@ updated: <ISO time>
 1. One thread per goal. Name it with the verb of the person's goal.
 2. Write the brief the way you would brief a colleague who has not read this
    chat: the goal, the files or docs worth reading, what is ruled out, the
-   done-when check, and how to finish (push the branch and open a draft PR,
-   or write the result to a named file outside the worktree). End the brief with: "When you
-   finish or get blocked, end with a one-paragraph summary that starts with
-   DONE, BLOCKED or QUESTION."
+   done-when check, and how to finish (push the branch and open a draft PR, or
+   write the result to a named file outside the worktree). End the brief with:
+   "When you finish or get blocked, end with a one-paragraph summary that
+   starts with DONE, BLOCKED or QUESTION."
 3. Pick the model and effort from the task, not from habit:
 
    | Task | Model |
@@ -85,14 +85,15 @@ updated: <ISO time>
    Where `PROJECT.md` sets model rules, those win. If a thread misses its
    done-when check because its reasoning was weak, rerun it one model up and
    log the change.
-4. If the thread will compile or install a lot, check the disk first. Take
-   the free space where it will build (`df -h <repository>`), and subtract
-   what running threads and this one will still build: the size of an existing
+4. If the thread will compile or install a lot, check the disk first. Take the
+   free space where it will build (`df -h <repository>`), and subtract what
+   running threads and this one will still build: the size of an existing
    build folder there, times the number of copies. If less than 20 GB would be
    left, or there is nothing to measure and less than 100 GB is free, give the
-   person the numbers and wait for their answer before starting. Have the brief say to share one
-   build folder, inside the thread's own worktree, between its copies, and to
-   report its path and size at the end instead of deleting it.
+   person the numbers and wait for their answer before starting. Have the
+   brief say to share one build folder, inside the thread's own worktree,
+   between its copies, and to report its path and size at the end instead of
+   deleting it.
 5. Start it from the worktree it will edit, so it never has to ask to move:
    - `PROJECT.md` has `launch:`: run that, filled in.
    - The code is in this repository:
@@ -132,14 +133,15 @@ run `gh` there.
 
 Map what you see onto the thread's `state`: running is `working`; asking for
 permission or input is `waiting`; a summary starting DONE is `review`, or
-`done` once the person has accepted a result that has no PR; a merged PR is `done`; QUESTION or BLOCKED is `waiting`; an exit with
-an error is `failed`. A thread whose machine is not this one is shown from
-its file only: say which machine runs it.
+`done` once the person has accepted a result that has no PR; a merged PR is
+`done`; QUESTION or BLOCKED is `waiting`; an exit with an error is `failed`. A
+thread whose machine is not this one is shown from its file only: say which
+machine runs it.
 
 To answer a waiting thread, `claude attach <id>` is for the person; you send
-the answer by resuming it: `claude --bg --resume <session-id> "<answer>"`.
-If it says it started a copy, record the new id.
-Ask the person first if the answer changes their goal or cannot be undone.
+the answer by resuming it: `claude --bg --resume <session-id> "<answer>"`. If
+it says it started a copy, record the new id. Ask the person first if the
+answer changes their goal or cannot be undone.
 
 ## Clearing finished threads
 
