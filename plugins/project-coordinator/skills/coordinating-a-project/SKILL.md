@@ -3,7 +3,7 @@ name: coordinating-a-project
 description: Use when Angus wants this terminal session to act as a project coordinator, like Claude Projects in the desktop app. Trigger on "be the coordinator", "start a project", "project status", "what's running", "what needs me", "spin up a thread for", "hand this off", "check on the threads", "/project", or a request that holds several independent tasks for one repo. Splits work into threads that run as background Claude Code sessions in their own git worktrees, keeps a status board and project memory in the repo so every machine sees them, and reports in short batched updates. Not for a single small task you can finish in this session.
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
   author: anguspiv
 ---
 
@@ -85,7 +85,12 @@ updated: <ISO time>
    Where `PROJECT.md` sets model rules, those win. If a thread misses its
    done-when check because its reasoning was weak, rerun it one model up and
    log the change.
-4. Start it from the worktree it will edit, so it never has to ask to move:
+4. If the thread will compile or install a lot, compare `df -h .` with the
+   size of an existing build folder in that repository, times the number of
+   copies it will build. If that leaves less than 20 GB free, tell the person
+   before starting. Have the brief say to share one build folder between
+   copies and to delete its build output once the results are recorded.
+5. Start it from the worktree it will edit, so it never has to ask to move:
    - `PROJECT.md` has `launch:`: run that, filled in.
    - The code is in this repository:
 
@@ -98,7 +103,11 @@ updated: <ISO time>
 
    Record the printed id in the thread file with `state: working`, the
    model, effort and why, the worktree branch and `hostname -s`.
-5. Fallbacks, in order, when `claude --bg` is missing (Claude Code too old):
+
+   If it prints "Workspace not trusted", set `state: waiting` and ask the
+   person to run `claude` in that folder once and accept. The choice is
+   theirs, so do not accept it for them or switch to a fallback.
+6. Fallbacks, in order, when `claude --bg` is missing (Claude Code too old):
    the Agent tool with `isolation: "worktree"` and `run_in_background: true`;
    then `claude -w <slug> --tmux` for the person to watch. Use agent teams
    (`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`) only when threads must talk to
@@ -125,6 +134,12 @@ the answer by resuming it: `claude --bg --resume <session-id> "<answer>"`.
 Ask the person first if the answer changes their goal or cannot be undone.
 
 ## Clearing finished threads
+
+When a thread reaches `review`, free its build output and keep everything
+else, since a review can take days. In its worktree, once nothing is building,
+run the build tool's own clean command (`cargo clean`, `./gradlew clean`), or
+delete a dependency folder that git ignores (`node_modules`). Log the space
+freed.
 
 When a thread reaches `done` or `stopped`, and when the person asks to tidy
 up, clear its background session. Only touch sessions recorded in this
