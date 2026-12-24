@@ -3,7 +3,7 @@ name: coordinating-a-project
 description: Use when Angus wants this terminal session to act as a project coordinator, like Claude Projects in the desktop app. Trigger on "be the coordinator", "start a project", "project status", "what's running", "what needs me", "spin up a thread for", "hand this off", "check on the threads", "/project", or a request that holds several independent tasks for one repo. Splits work into threads that run as background Claude Code sessions in their own git worktrees, keeps a status board and project memory in the repo so every machine sees them, and reports in short batched updates. Not for a single small task you can finish in this session.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
   author: anguspiv
 ---
 
@@ -26,17 +26,20 @@ off after a `git pull`.
 .claude/project/
   PROJECT.md          goal, standing instructions, sync mode
   memory.md           lasting facts and decisions, one short section per subject
+  log.md              dated events that span threads, newest last
   threads/<slug>.md   one file per thread
 ```
 
 If `PROJECT.md` is missing, ask the person for the goal in one sentence, then
-create the three entries. `PROJECT.md` starts with:
+create the entries above. `PROJECT.md` starts with:
 
 ```markdown
 ---
 goal: <one sentence, in their words>
 sync: git          # git: commit and push these files; local: never commit them
 state_branch: main # branch the coordinator commits project files to
+launch: |          # optional: this project's own way to start a thread
+  <commands, with <slug>, <title>, <model>, <effort> and <brief> to fill in>
 ---
 <standing instructions, verbatim from the person>
 ```
@@ -48,6 +51,9 @@ A thread file:
 title: Fix Safari export button     # verb first, 3–6 words, sentence case
 state: working                      # queued | working | waiting | review | done | failed | stopped
 session: <id from claude --bg>
+model: sonnet                       # haiku | sonnet | opus
+effort: medium                      # low | medium | high
+why: <what about the task sets the model, a few words>
 branch: <worktree branch>
 pr: <url or empty>
 machine: <hostname that runs it>
@@ -68,15 +74,31 @@ updated: <ISO time>
    or write the result to a named file). End the brief with: "When you
    finish or get blocked, end with a one-paragraph summary that starts with
    DONE, BLOCKED or QUESTION."
-3. Start it:
+3. Pick the model and effort from the task, not from habit:
 
-   ```bash
-   claude --bg -w <slug> -n "<title>" "<brief>"
-   ```
+   | Task | Model |
+   | --- | --- |
+   | Mechanical: renames, status reads, reformatting | haiku |
+   | Research, writing, routine code and checks | sonnet |
+   | Risky or hard-to-undo code, design, adversarial review | opus |
+
+   Where `PROJECT.md` sets model rules, those win. If a thread misses its
+   done-when check because its reasoning was weak, rerun it one model up and
+   log the change.
+4. Start it from the worktree it will edit, so it never has to ask to move:
+   - `PROJECT.md` has `launch:`: run that, filled in.
+   - The code is in this repository:
+
+     ```bash
+     claude --bg -w <slug> -n "<title>" --model <model> --effort <effort> "<brief>"
+     ```
+
+   - The code is in another repository: run the same command from that
+     repository's root.
 
    Record the printed id in the thread file with `state: working`, the
-   worktree branch and `hostname -s`.
-4. Fallbacks, in order, when `claude --bg` is missing (Claude Code too old):
+   model, effort and why, the worktree branch and `hostname -s`.
+5. Fallbacks, in order, when `claude --bg` is missing (Claude Code too old):
    the Agent tool with `isolation: "worktree"` and `run_in_background: true`;
    then `claude -w <slug> --tmux` for the person to watch. Use agent teams
    (`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`) only when threads must talk to
@@ -101,6 +123,24 @@ its file only: say which machine runs it.
 To answer a waiting thread, `claude attach <id>` is for the person; you send
 the answer by resuming it: `claude --bg --resume <session-id> "<answer>"`.
 Ask the person first if the answer changes their goal or cannot be undone.
+
+## Clearing finished threads
+
+When a thread reaches `done` or `stopped`, and when the person asks to tidy
+up, clear its background session. Only touch sessions recorded in this
+project's thread files.
+
+1. Check that nothing would be lost: its PR is merged or its result file
+   exists, and `git -C <worktree> status --short` prints nothing.
+2. `claude stop <id>` if it still runs, then `claude rm <id>`. This removes
+   the session from the list and deletes the worktree Claude made for it; the
+   conversation can still be resumed. Remove a worktree that a `launch:`
+   command made with that same tool.
+3. Log `cleared` in the thread file.
+
+If a check fails or `claude rm` refuses, leave it, set `state: waiting`, and
+tell the person what is unsaved. Use `--discard-unpushed` or
+`--force-remove-worktree` only after their yes for that thread.
 
 ## The board
 
@@ -133,6 +173,10 @@ Lead with "Waiting on you". One line each. Link PRs.
 - Save to `memory.md` anything a later coordinator would otherwise have to
   ask again: decisions, preferences, where things live. Not what git or the
   code already records.
+- An event with a date goes in the thread's Log, or in `log.md` when it spans
+  threads. Read `memory.md` in full and only the end of `log.md`.
+- When a decision changes, edit its section in `memory.md` in place, so the
+  file holds only what is true now.
 - With `sync: git`: `git pull --rebase` before reading project files; after
   changing them, commit only `.claude/project/` as
   `chore(project): <what changed>` and push to `state_branch`. If pushing to
@@ -145,6 +189,8 @@ Lead with "Waiting on you". One line each. Link PRs.
 
 - Doing a thread's work in the coordinator session. Start a thread instead.
 - A brief that says "see above". The thread cannot see this chat.
+- Starting a thread with no `--model`. It takes the machine's default model,
+  whatever the task needs.
 - Reporting a thread as done because its process exited. Read its summary
   and check its PR first.
 - Showing threads from another machine as stopped. Their state is in their
