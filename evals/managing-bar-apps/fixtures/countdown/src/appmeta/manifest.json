@@ -1,0 +1,9 @@
+{
+  "format_version": 1,
+  "id": "app.evals.countdown",
+  "name": "Countdown",
+  "version": "1.2.0",
+  "api_version": "27.9.0",
+  "description": "Days left until a day of the week",
+  "author": "evals"
+}
