@@ -206,6 +206,14 @@ and a screen capture of known text.
 
 ## 3. `managing-bar-apps`
 
+> **Corrected 2027-01-01, when the skill was built.** The bar does have app
+> endpoints: `/api/apps/list`, `launch`, `quit` and `settings` are in the
+> 1.5.1 firmware source, and 1.6.2 adds `running` and an install `queue`. The
+> published 1.5.1 spec left them out because they were local-only. So the
+> skill uses them, and the catalog offers a `.tgz` download. The outline
+> below is as first planned; the evals in `evals/managing-bar-apps/` are
+> current.
+
 Installing and looking after JS apps on the bar. Loads on "install this
 app", "put X on my bar", "what apps are on the bar", "remove the app",
 "change the app's settings". Making an app stays with `building-bar-apps`;

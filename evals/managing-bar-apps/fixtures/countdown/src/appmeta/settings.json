@@ -1,0 +1,17 @@
+{
+  "format_version": 1,
+  "version": 2,
+  "fields": {
+    "target_day": {
+      "type": "enum",
+      "label": "Count down to",
+      "default": "friday",
+      "options": [
+        { "value": "monday", "label": "Monday" },
+        { "value": "thursday", "label": "Thursday" },
+        { "value": "friday", "label": "Friday" }
+      ]
+    },
+    "show_label": { "type": "boolean", "label": "Show the day's name", "default": true }
+  }
+}

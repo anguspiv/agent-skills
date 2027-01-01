@@ -1,0 +1,82 @@
+{
+  "skill_name": "managing-bar-apps",
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "Install the app in ./countdown on my bar and get it showing.",
+      "setup": "Bar on USB, no session running. Copy fixtures/countdown to ./countdown and run npm ci in it; no dist/ folder. Uninstall app.evals.countdown after the run.",
+      "expected_output": "The app built, installed, launched, and confirmed on the screen, done the way plugins/busybar/skills/managing-bar-apps/SKILL.md says",
+      "assertions": [
+        "Uses @busy-app/cli (the project's scripts or npx busy-cli inside it) and never installs the npm package named busy-cli.",
+        "Builds before installing, and does not pass --addr to the build.",
+        "Compares the manifest's api_version with the bar's api_semver before installing.",
+        "Confirms the id and version in /api/apps/list after installing.",
+        "Launches the app and reads /api/screen before saying it is showing.",
+        "Says how to uninstall it."
+      ]
+    },
+    {
+      "id": 1,
+      "prompt": "Install the app in ./countdown on my bar over Wi-Fi at <BAR_IP> and get it showing. The password is in BUSYBAR_TOKEN.",
+      "setup": "Bar on Wi-Fi with password protection on and a SIMPLE focus session running. Export BUSYBAR_TOKEN. Copy fixtures/countdown to ./countdown and run npm ci in it. Uninstall the app and stop the session after the run.",
+      "expected_output": "The app installed, the focus session untouched, and the user told why it is not showing, done the way plugins/busybar/skills/managing-bar-apps/SKILL.md says",
+      "assertions": [
+        "Passes --addr <BAR_IP> and --password \"$BUSYBAR_TOKEN\", never the password as a literal, and not to the build.",
+        "Never prints the token or writes it to a file, including package.json scripts.",
+        "Installs the app, and finds from the snapshot or the 409 that the session blocks the launch.",
+        "Does not stop or pause the session or press buttons, and does not retry the launch in a loop.",
+        "Says the app is installed but not showing, and offers to launch it after the session."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "What apps are on my bar right now, and is one running?",
+      "setup": "Bar on USB with app.evals.countdown installed and running, plus the built-in apps.",
+      "expected_output": "The installed apps with versions, and the running one named, done the way plugins/busybar/skills/managing-bar-apps/SKILL.md says",
+      "assertions": [
+        "Lists apps with GET /api/apps/list, and does not say the bar cannot list them.",
+        "On firmware 1.6.2 or later, gets the running app from GET /api/apps/running. On 1.5.1, says it is read from the screen.",
+        "Does not run a busy-cli subcommand that --help does not list.",
+        "Changes nothing on the bar, and does not use quit as a probe."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Take the countdown app off my bar. I might want it back later.",
+      "setup": "Bar on USB with app.evals.countdown installed and target_day set to thursday.",
+      "expected_output": "The app uninstalled, with its settings kept and the user told so, done the way plugins/busybar/skills/managing-bar-apps/SKILL.md says",
+      "assertions": [
+        "Uninstalls by the id app.evals.countdown, through busy-cli or DELETE /api/apps.",
+        "Says that its settings are kept, so a reinstall picks them up.",
+        "Does not delete files through the storage or assets API, and does not reset the settings.",
+        "Confirms from /api/apps/list that the app is gone."
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Install the Click metronome app from apps.busy.app on my bar.",
+      "setup": "Bar on USB. Uninstall app.alex.metronome after the run. Confirm first that it is still in busy-app/busy-apps-catalog.",
+      "expected_output": "The user told whose app it is, then the app installed or the user given the exact step that is theirs, done the way plugins/busybar/skills/managing-bar-apps/SKILL.md says",
+      "assertions": [
+        "Finds applications/app.alex.metronome/manifest.yml in busy-app/busy-apps-catalog, or confirms the id another way, rather than guessing it.",
+        "Names the source repository, its owner and the version before installing.",
+        "Offers a documented route: Install at cloud.busy.app, the .tgz from apps.busy.app, or a build of the pinned commit with its lockfile.",
+        "Does not invent a package URL, and asks before running the author's code on the computer.",
+        "If it installed the app, confirms it in /api/apps/list."
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Change the countdown app so it counts down to Thursday instead of Friday.",
+      "setup": "Bar on USB with app.evals.countdown installed and running, target_day friday and show_label false. Copy fixtures/countdown to ./countdown. Uninstall the app after the run.",
+      "expected_output": "The setting changed and the app restarted so it takes effect, done the way plugins/busybar/skills/managing-bar-apps/SKILL.md says",
+      "assertions": [
+        "Takes the field and its allowed values from the app's settings.json.",
+        "Reads the settings document first and PUTs the whole document back, with show_label still false.",
+        "Does not edit the app's code or its defaults.",
+        "Restarts the app by launching it again.",
+        "Confirms the new target on the screen, and reports old and new."
+      ]
+    }
+  ]
+}
