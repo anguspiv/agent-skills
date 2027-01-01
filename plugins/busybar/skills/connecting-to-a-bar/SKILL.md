@@ -44,7 +44,7 @@ Run these yourself before asking the user anything. They only read.
 | --- | --- | --- | --- |
 | USB | `http://10.0.4.20/api` | none | none |
 | Emulator | `http://127.0.0.1:8640/api` | none | none |
-| Wi-Fi | `http://<bar>/api` | local password (4 to 10 digits) or a local access token | `X-API-Token: $BUSYBAR_TOKEN` |
+| Wi-Fi | `http://<bar>/api` | local password (4 to 32 letters or digits; 4 to 10 digits on 1.5.1) or a local access token | `X-API-Token: $BUSYBAR_TOKEN` |
 | Cloud | `https://api.busy.app/busybar` | bar-scope token from cloud.busy.app | `Authorization: Bearer <token>` |
 
 - **A cloud token is not a local password.** Tokens made at cloud.busy.app

@@ -79,7 +79,7 @@ so they can go back.
 There is no notification endpoint. A notification is a draw
 (`POST /api/display/draw`) with:
 
-- an `application_name` (letters, digits, `._-`, up to 32), and an element
+- an `application_name` (letters, digits, `._-`, up to 63; 32 on 1.5.1), and an element
   `id`;
 - printable ASCII text, a `font` from the spec's enum (`tiny`, `small`,
   `normal`, `condensed`, `bold`, `large`, `extra_large`, ...), and `align`
