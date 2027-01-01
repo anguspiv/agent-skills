@@ -1,0 +1,5 @@
+issues:
+  provider: github
+  url: https://github.com/example/roadmap/issues
+github:
+  repo: https://github.com/example/roadmap

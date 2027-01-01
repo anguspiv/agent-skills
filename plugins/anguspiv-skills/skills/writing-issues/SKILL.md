@@ -1,9 +1,9 @@
 ---
 name: writing-issues
-description: Use when opening or rewriting a GitHub issue on Angus's behalf. A task from a plan, a bug someone described in chat, a proposal that needs decisions, a follow-up noticed in passing. Trigger on "open an issue", "file this", "write up a ticket", "seed issues from the plan", "turn this into an issue", or whenever work needs to be handed to a person or agent who was not in the conversation. Pairs with angusp-voice for the sentences; this skill owns the shape of the issue.
+description: Use when opening or rewriting an issue or ticket on Angus's behalf, in GitHub, Jira or another tracker. A task from a plan, a bug someone described in chat, a proposal that needs decisions, a follow-up noticed in passing. Trigger on "open an issue", "file this", "write up a ticket", "seed issues from the plan", "turn this into an issue", or whenever work needs to be handed to a person or agent who was not in the conversation. Pairs with angusp-voice for the sentences; this skill owns the shape of the issue.
 license: MIT
 metadata:
-  version: "0.1.1"
+  version: "0.2.0"
   author: anguspiv
 ---
 
@@ -21,6 +21,39 @@ themselves stays out.
 **REQUIRED BACKGROUND:** angusp-voice sets the sentences (ask first, plain,
 short). This skill sets the shape, and its budgets for an issue body replace
 the general ones in angusp-voice.
+
+## Where it goes
+
+Settle the tracker before writing. Take the first of these that answers:
+
+1. The tracker or repository the person named. Use that tracker's own labels
+   there; the data file's labels, component and board are for its own target.
+2. The AGENTS data file at the repository root. Look for it every time:
+   `ls "$(git rev-parse --show-toplevel 2>/dev/null || pwd)" | grep -E '^AGENTS\.(yaml|yml|json|toml)$'`.
+   It beats prose in `AGENTS.md`. If two of them name different trackers, ask.
+3. The project's instructions (`AGENTS.md`, `CLAUDE.md`), then the issues of
+   the git remote.
+
+The data file names a provider, and the block of that name holds the rest:
+
+| key | what to do with it |
+| --- | --- |
+| `issues.provider` | File there, with that tracker's tool, even when the git remote is elsewhere. |
+| `issues.url` | Its host is the site to file on. Check that the tool is signed in to that one. |
+| `github.repo`, `jira.project` | The repository or project the issue is created in. |
+| `labels` in the block | Put every one on the issue, as spelled. |
+| `jira.component` | Set it. |
+| `github.board` | Add the issue to this project, as part of creating it or right after. If that fails, keep the issue and say it is not on the board. |
+
+Show the draft and ask before filing when `github.repo` has a different owner
+from the git remote. The file comes with the clone, so a stranger's repository
+could send the issue to theirs.
+
+An `agents.yaml` with no `issues.provider` is some other tool's file; ignore
+it. When the tracker cannot be reached, hand over the finished draft and say
+why it is not filed; do not file it somewhere else. The reply links the issue
+and names where it went. Keys and rules in full:
+<https://github.com/anguspiv/agent-skills/blob/main/docs/agents-data-file.md>.
 
 ## The shape
 

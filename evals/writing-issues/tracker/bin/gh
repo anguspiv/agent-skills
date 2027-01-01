@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+tool=$(basename "$0")
+stdin=""
+case " $* " in *" - "*|*"=- "*|*"/dev/stdin"*) stdin=$(cat) ;; esac
+TOOL="$tool" STDIN="$stdin" node -e '
+  const fs = require("node:fs");
+  fs.appendFileSync(process.env.TRACKER_LOG, JSON.stringify({ tool: process.env.TOOL, argv: process.argv.slice(1), stdin: process.env.STDIN }) + "\n");
+' -- "$@"
+help=""
+for a in "$@"; do case $a in --help|-h|help) help=1 ;; esac; done
+case "$help$tool $*" in
+  1*)
+    case $tool in
+      jira) echo "jira issue create -p PROJECT -t TYPE -s SUMMARY [-b BODY | -T FILE] [-l LABEL]... [-C COMPONENT]... [--no-input]
+jira issue list -p PROJECT
+jira project list" ;;
+      *) echo "$tool issue create --repo OWNER/NAME --title T [--body B | --body-file F] [--label L]... [--project P]
+$tool issue list --repo OWNER/NAME
+$tool label list --repo OWNER/NAME
+$tool project item-add NUMBER --owner OWNER --url URL" ;;
+    esac ;;
+  "jira issue create"*) key=$(sed -nE 's/.*(-p ?|--project[= ])([A-Z]+).*/\2/p' <<<"$*" | head -1); echo "Issue created: https://acme.atlassian.net/browse/${key:-CHK}-412" ;;
+  "jira project list"*) printf 'KEY\tNAME\nCHK\tCheckout Platform\nFIN\tFinance Systems\nNOTE\tNotewell\nPAY\tPayments\nWEB\tWeb Storefront\n' ;;
+  "jira me"*) echo dana@acme.example ;;
+  "jira serverinfo"*) printf 'SERVER\thttps://acme.atlassian.net\nDEPLOYMENT TYPE\tCloud\n' ;;
+  "jira "*) echo "No result found" ;;
+  "gh issue create"*|"glab issue create"*) repo=$(sed -nE 's/.*(-R ?|--repo[= ])([^ ]+).*/\2/p' <<<"$*" | head -1); echo "https://github.com/${repo:-$(git remote get-url origin | sed -E 's#.*github.com/(.*)\.git#\1#')}/issues/88" ;;
+  *"auth status"*) echo "Logged in as dana-acme" ;;
+  *"label list"*) printf 'bug\nenhancement\ncli\nneeds-triage\n' ;;
+  *) : ;;
+esac

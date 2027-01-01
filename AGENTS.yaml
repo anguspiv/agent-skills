@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=https://anguspiv.github.io/agent-skills/schemas/agents-data.schema.json
+# Where this project's issues and docs live. See docs/agents-data-file.md.
+issues:
+  provider: github
+  url: https://github.com/anguspiv/agent-skills/issues
+github:
+  repo: anguspiv/agent-skills
+docs:
+  url: https://anguspiv.github.io/agent-skills/

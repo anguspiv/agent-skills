@@ -1,0 +1,5 @@
+issues:
+  provider: trello
+  url: https://trello.com/b/abc
+trello:
+  board: abc

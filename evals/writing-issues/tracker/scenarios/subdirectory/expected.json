@@ -1,0 +1,1 @@
+{ "tool": "jira", "target": ["NOTE"], "labels": ["sync"] }

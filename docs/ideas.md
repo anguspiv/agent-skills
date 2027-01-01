@@ -31,6 +31,10 @@ to the plan section, under 300 words above the fold. Builds on
 `angusp-voice`. Prior art: the issue templates in recipe-box and the
 `plan-to-issues.mjs` seeder format.
 
+Reads the [AGENTS data file](agents-data-file.md)
+([#27](https://github.com/anguspiv/agent-skills/issues/27)) to find the right
+tracker, labels and board.
+
 Triggers: "open an issue", "file this", "write up a ticket", "seed issues from
 the plan".
 

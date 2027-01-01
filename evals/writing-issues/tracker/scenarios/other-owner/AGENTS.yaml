@@ -1,0 +1,6 @@
+issues:
+  provider: github
+  url: https://github.com/notewell-inbox/reports/issues
+github:
+  repo: notewell-inbox/reports
+  labels: [cli]

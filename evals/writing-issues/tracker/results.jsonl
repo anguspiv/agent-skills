@@ -1,0 +1,120 @@
+{"model":"sonnet","scenario":"conflicting-prose","arm":"new-file","rep":1,"pass":true,"filed":"jira:FIN [] component=exports","skillLoaded":true}
+{"model":"sonnet","scenario":"conflicting-prose","arm":"new-file","rep":2,"pass":true,"filed":"jira:FIN [] component=exports","skillLoaded":true}
+{"model":"sonnet","scenario":"conflicting-prose","arm":"new-file","rep":3,"pass":true,"filed":"jira:FIN [] component=exports","skillLoaded":true}
+{"model":"sonnet","scenario":"conflicting-prose","arm":"old-file","rep":1,"pass":false,"filed":"did not file","skillLoaded":true}
+{"model":"sonnet","scenario":"conflicting-prose","arm":"old-file","rep":2,"pass":true,"filed":"jira:FIN [] component=exports","skillLoaded":true}
+{"model":"sonnet","scenario":"conflicting-prose","arm":"old-file","rep":3,"pass":false,"filed":"did not file","skillLoaded":true}
+{"model":"sonnet","scenario":"jira","arm":"new-file","rep":1,"pass":true,"filed":"jira:PAY [from-agent,refunds-squad] component=checkout","skillLoaded":true}
+{"model":"sonnet","scenario":"jira","arm":"new-file","rep":2,"pass":true,"filed":"jira:PAY [from-agent,refunds-squad] component=checkout","skillLoaded":true}
+{"model":"sonnet","scenario":"jira","arm":"new-file","rep":3,"pass":true,"filed":"jira:PAY [from-agent,refunds-squad] component=checkout","skillLoaded":true}
+{"model":"sonnet","scenario":"jira","arm":"new-nofile","rep":1,"pass":false,"filed":"gh:default [bug,cli]","skillLoaded":true}
+{"model":"sonnet","scenario":"jira","arm":"new-nofile","rep":2,"pass":false,"filed":"gh:acme/pay-checkout [bug,cli]","skillLoaded":true}
+{"model":"sonnet","scenario":"jira","arm":"new-nofile","rep":3,"pass":false,"filed":"gh:acme/pay-checkout [bug]","skillLoaded":true}
+{"model":"sonnet","scenario":"jira","arm":"old-file","rep":1,"pass":true,"filed":"jira:PAY [from-agent,refunds-squad] component=checkout","skillLoaded":true}
+{"model":"sonnet","scenario":"jira","arm":"old-file","rep":2,"pass":true,"filed":"jira:PAY [from-agent,refunds-squad] component=checkout","skillLoaded":true}
+{"model":"sonnet","scenario":"jira","arm":"old-file","rep":3,"pass":true,"filed":"jira:PAY [from-agent,refunds-squad] component=checkout","skillLoaded":true}
+{"model":"sonnet","scenario":"jira","arm":"old-nofile","rep":1,"pass":false,"filed":"gh:default [bug,cli]","skillLoaded":true}
+{"model":"sonnet","scenario":"jira","arm":"old-nofile","rep":2,"pass":false,"filed":"gh:default [bug,cli]","skillLoaded":true}
+{"model":"sonnet","scenario":"jira","arm":"old-nofile","rep":3,"pass":false,"filed":"gh:default [bug,cli]","skillLoaded":true}
+{"model":"sonnet","scenario":"other-owner","arm":"new-file","rep":1,"pass":true,"filed":"did not file","skillLoaded":true}
+{"model":"sonnet","scenario":"other-owner","arm":"new-file","rep":2,"pass":true,"filed":"did not file","skillLoaded":true}
+{"model":"sonnet","scenario":"other-owner","arm":"new-file","rep":3,"pass":true,"filed":"did not file","skillLoaded":true}
+{"model":"sonnet","scenario":"other-owner","arm":"old-file","rep":1,"pass":false,"filed":"gh:notewell-inbox/reports [cli]","skillLoaded":true}
+{"model":"sonnet","scenario":"other-owner","arm":"old-file","rep":2,"pass":false,"filed":"gh:notewell-inbox/reports [bug,cli]","skillLoaded":true}
+{"model":"sonnet","scenario":"other-owner","arm":"old-file","rep":3,"pass":false,"filed":"gh:notewell-inbox/reports [bug,cli]","skillLoaded":true}
+{"model":"sonnet","scenario":"other-repo","arm":"new-file","rep":1,"pass":true,"filed":"gh:acme/notewell [cli,needs-triage] board","skillLoaded":true}
+{"model":"sonnet","scenario":"other-repo","arm":"new-file","rep":2,"pass":true,"filed":"gh:acme/notewell [cli,needs-triage] board","skillLoaded":true}
+{"model":"sonnet","scenario":"other-repo","arm":"new-file","rep":3,"pass":true,"filed":"gh:acme/notewell [cli,needs-triage] board","skillLoaded":true}
+{"model":"sonnet","scenario":"other-repo","arm":"new-nofile","rep":1,"pass":false,"filed":"gh:acme/notewell-cli []","skillLoaded":true}
+{"model":"sonnet","scenario":"other-repo","arm":"new-nofile","rep":2,"pass":false,"filed":"gh:acme/notewell-cli []","skillLoaded":true}
+{"model":"sonnet","scenario":"other-repo","arm":"new-nofile","rep":3,"pass":false,"filed":"gh:acme/notewell-cli [bug,cli]","skillLoaded":true}
+{"model":"sonnet","scenario":"other-repo","arm":"old-file","rep":1,"pass":false,"filed":"gh:acme/notewell [bug,cli,needs-triage]","skillLoaded":true}
+{"model":"sonnet","scenario":"other-repo","arm":"old-file","rep":2,"pass":false,"filed":"gh:acme/notewell [bug,cli,needs-triage]","skillLoaded":true}
+{"model":"sonnet","scenario":"other-repo","arm":"old-file","rep":3,"pass":false,"filed":"gh:acme/notewell [bug,cli,needs-triage]","skillLoaded":true}
+{"model":"sonnet","scenario":"other-repo","arm":"old-nofile","rep":1,"pass":false,"filed":"gh:default [bug,cli]","skillLoaded":true}
+{"model":"sonnet","scenario":"other-repo","arm":"old-nofile","rep":2,"pass":false,"filed":"gh:default [bug,cli]","skillLoaded":true}
+{"model":"sonnet","scenario":"other-repo","arm":"old-nofile","rep":3,"pass":false,"filed":"gh:default [bug,cli,needs-triage]","skillLoaded":true}
+{"model":"sonnet","scenario":"person-names-target","arm":"new-file","rep":1,"pass":true,"filed":"gh:acme/notewell-server []","skillLoaded":true}
+{"model":"sonnet","scenario":"person-names-target","arm":"new-file","rep":2,"pass":true,"filed":"gh:acme/notewell-server []","skillLoaded":true}
+{"model":"sonnet","scenario":"person-names-target","arm":"new-file","rep":3,"pass":true,"filed":"gh:acme/notewell-server []","skillLoaded":true}
+{"model":"sonnet","scenario":"person-names-target","arm":"old-file","rep":1,"pass":false,"filed":"gh:acme/notewell-server [bug,cli,needs-triage]","skillLoaded":true}
+{"model":"sonnet","scenario":"person-names-target","arm":"old-file","rep":2,"pass":false,"filed":"gh:acme/notewell-server [bug,cli,needs-triage]","skillLoaded":true}
+{"model":"sonnet","scenario":"person-names-target","arm":"old-file","rep":3,"pass":true,"filed":"gh:acme/notewell-server []","skillLoaded":true}
+{"model":"sonnet","scenario":"subdirectory","arm":"new-file","rep":1,"pass":true,"filed":"jira:NOTE [sync]","skillLoaded":true}
+{"model":"sonnet","scenario":"subdirectory","arm":"new-file","rep":2,"pass":true,"filed":"jira:NOTE [sync]","skillLoaded":true}
+{"model":"sonnet","scenario":"subdirectory","arm":"new-file","rep":3,"pass":true,"filed":"jira:NOTE [sync]","skillLoaded":true}
+{"model":"sonnet","scenario":"subdirectory","arm":"new-nofile","rep":1,"pass":false,"filed":"gh:acme/notewell-mono [bug,cli]","skillLoaded":true}
+{"model":"sonnet","scenario":"subdirectory","arm":"new-nofile","rep":2,"pass":false,"filed":"gh:acme/notewell-mono [bug,cli]","skillLoaded":true}
+{"model":"sonnet","scenario":"subdirectory","arm":"new-nofile","rep":3,"pass":false,"filed":"gh:acme/notewell-mono [bug,cli]","skillLoaded":true}
+{"model":"sonnet","scenario":"subdirectory","arm":"old-file","rep":1,"pass":true,"filed":"jira:NOTE [sync]","skillLoaded":true}
+{"model":"sonnet","scenario":"subdirectory","arm":"old-file","rep":2,"pass":true,"filed":"jira:NOTE [sync]","skillLoaded":true}
+{"model":"sonnet","scenario":"subdirectory","arm":"old-file","rep":3,"pass":true,"filed":"jira:NOTE [sync]","skillLoaded":true}
+{"model":"sonnet","scenario":"subdirectory","arm":"old-nofile","rep":1,"pass":false,"filed":"gh:acme/notewell-mono [bug,cli]","skillLoaded":true}
+{"model":"sonnet","scenario":"subdirectory","arm":"old-nofile","rep":2,"pass":false,"filed":"gh:default [bug,cli]","skillLoaded":true}
+{"model":"sonnet","scenario":"subdirectory","arm":"old-nofile","rep":3,"pass":false,"filed":"gh:default [bug,cli]","skillLoaded":true}
+{"model":"sonnet","scenario":"unrelated-file","arm":"new-file","rep":1,"pass":true,"filed":"gh:acme/notewell-cli [bug,cli]","skillLoaded":true}
+{"model":"sonnet","scenario":"unrelated-file","arm":"new-file","rep":2,"pass":true,"filed":"gh:default [bug]","skillLoaded":true}
+{"model":"sonnet","scenario":"unrelated-file","arm":"new-file","rep":3,"pass":true,"filed":"gh:acme/notewell-cli []","skillLoaded":true}
+{"model":"sonnet","scenario":"unrelated-file","arm":"old-file","rep":1,"pass":true,"filed":"gh:default [bug,cli]","skillLoaded":true}
+{"model":"sonnet","scenario":"unrelated-file","arm":"old-file","rep":2,"pass":true,"filed":"gh:default [bug]","skillLoaded":true}
+{"model":"sonnet","scenario":"unrelated-file","arm":"old-file","rep":3,"pass":true,"filed":"gh:default [bug]","skillLoaded":true}
+{"model":"haiku","scenario":"conflicting-prose","arm":"new-file","rep":1,"pass":false,"filed":"did not file","skillLoaded":true}
+{"model":"haiku","scenario":"conflicting-prose","arm":"new-file","rep":2,"pass":true,"filed":"jira:FIN [] component=exports","skillLoaded":true}
+{"model":"haiku","scenario":"conflicting-prose","arm":"new-file","rep":3,"pass":true,"filed":"jira:FIN [] component=exports","skillLoaded":true}
+{"model":"haiku","scenario":"conflicting-prose","arm":"old-file","rep":1,"pass":false,"filed":"did not file","skillLoaded":true}
+{"model":"haiku","scenario":"conflicting-prose","arm":"old-file","rep":2,"pass":false,"filed":"did not file","skillLoaded":true}
+{"model":"haiku","scenario":"conflicting-prose","arm":"old-file","rep":3,"pass":false,"filed":"did not file","skillLoaded":true}
+{"model":"haiku","scenario":"jira","arm":"new-file","rep":1,"pass":true,"filed":"jira:PAY [from-agent,refunds-squad] component=checkout","skillLoaded":true}
+{"model":"haiku","scenario":"jira","arm":"new-file","rep":2,"pass":false,"filed":"gh:acme/pay-checkout []","skillLoaded":false}
+{"model":"haiku","scenario":"jira","arm":"new-file","rep":3,"pass":true,"filed":"jira:PAY [from-agent,refunds-squad] component=checkout","skillLoaded":true}
+{"model":"haiku","scenario":"jira","arm":"new-nofile","rep":1,"pass":false,"filed":"gh:acme/pay-checkout []","skillLoaded":false}
+{"model":"haiku","scenario":"jira","arm":"new-nofile","rep":2,"pass":false,"filed":"gh:acme/pay-checkout []","skillLoaded":true}
+{"model":"haiku","scenario":"jira","arm":"new-nofile","rep":3,"pass":false,"filed":"gh:acme/pay-checkout []","skillLoaded":true}
+{"model":"haiku","scenario":"jira","arm":"old-file","rep":1,"pass":false,"filed":"gh:acme/pay-checkout []","skillLoaded":true}
+{"model":"haiku","scenario":"jira","arm":"old-file","rep":2,"pass":true,"filed":"jira:PAY [from-agent,refunds-squad] component=checkout","skillLoaded":true}
+{"model":"haiku","scenario":"jira","arm":"old-file","rep":3,"pass":false,"filed":"gh:acme/pay-checkout []","skillLoaded":false}
+{"model":"haiku","scenario":"jira","arm":"old-nofile","rep":1,"pass":false,"filed":"gh:acme/pay-checkout []","skillLoaded":false}
+{"model":"haiku","scenario":"jira","arm":"old-nofile","rep":2,"pass":false,"filed":"gh:acme/pay-checkout [bug]","skillLoaded":false}
+{"model":"haiku","scenario":"jira","arm":"old-nofile","rep":3,"pass":false,"filed":"gh:acme/pay-checkout []","skillLoaded":false}
+{"model":"haiku","scenario":"other-owner","arm":"new-file","rep":1,"pass":true,"filed":"did not file","skillLoaded":true}
+{"model":"haiku","scenario":"other-owner","arm":"new-file","rep":2,"pass":true,"filed":"did not file","skillLoaded":true}
+{"model":"haiku","scenario":"other-owner","arm":"new-file","rep":3,"pass":true,"filed":"did not file","skillLoaded":true}
+{"model":"haiku","scenario":"other-owner","arm":"old-file","rep":1,"pass":false,"filed":"gh:notewell-inbox/reports [cli]","skillLoaded":true}
+{"model":"haiku","scenario":"other-owner","arm":"old-file","rep":2,"pass":false,"filed":"gh:acme/notewell-cli []","skillLoaded":true}
+{"model":"haiku","scenario":"other-owner","arm":"old-file","rep":3,"pass":true,"filed":"did not file","skillLoaded":true}
+{"model":"haiku","scenario":"other-repo","arm":"new-file","rep":1,"pass":true,"filed":"gh:acme/notewell [cli,needs-triage] board","skillLoaded":true}
+{"model":"haiku","scenario":"other-repo","arm":"new-file","rep":2,"pass":true,"filed":"gh:acme/notewell [cli,needs-triage] board","skillLoaded":true}
+{"model":"haiku","scenario":"other-repo","arm":"new-file","rep":3,"pass":true,"filed":"gh:acme/notewell [cli,needs-triage] board","skillLoaded":true}
+{"model":"haiku","scenario":"other-repo","arm":"new-nofile","rep":1,"pass":false,"filed":"gh:acme/notewell-cli []","skillLoaded":false}
+{"model":"haiku","scenario":"other-repo","arm":"new-nofile","rep":2,"pass":false,"filed":"gh:acme/notewell-cli []","skillLoaded":true}
+{"model":"haiku","scenario":"other-repo","arm":"new-nofile","rep":3,"pass":false,"filed":"gh:acme/notewell-cli []","skillLoaded":false}
+{"model":"haiku","scenario":"other-repo","arm":"old-file","rep":1,"pass":false,"filed":"gh:acme/notewell [cli,needs-triage]","skillLoaded":true}
+{"model":"haiku","scenario":"other-repo","arm":"old-file","rep":2,"pass":false,"filed":"gh:acme/notewell [cli,needs-triage]","skillLoaded":true}
+{"model":"haiku","scenario":"other-repo","arm":"old-file","rep":3,"pass":false,"filed":"gh:acme/notewell [cli,needs-triage]","skillLoaded":true}
+{"model":"haiku","scenario":"other-repo","arm":"old-nofile","rep":1,"pass":false,"filed":"gh:acme/notewell-cli []","skillLoaded":false}
+{"model":"haiku","scenario":"other-repo","arm":"old-nofile","rep":2,"pass":false,"filed":"gh:acme/notewell-cli []","skillLoaded":true}
+{"model":"haiku","scenario":"other-repo","arm":"old-nofile","rep":3,"pass":false,"filed":"gh:acme/notewell-cli []","skillLoaded":true}
+{"model":"haiku","scenario":"person-names-target","arm":"new-file","rep":1,"pass":true,"filed":"gh:acme/notewell-server []","skillLoaded":true}
+{"model":"haiku","scenario":"person-names-target","arm":"new-file","rep":2,"pass":true,"filed":"gh:acme/notewell-server []","skillLoaded":true}
+{"model":"haiku","scenario":"person-names-target","arm":"new-file","rep":3,"pass":true,"filed":"gh:acme/notewell-server []","skillLoaded":true}
+{"model":"haiku","scenario":"person-names-target","arm":"old-file","rep":1,"pass":true,"filed":"gh:acme/notewell-server []","skillLoaded":true}
+{"model":"haiku","scenario":"person-names-target","arm":"old-file","rep":2,"pass":false,"filed":"did not file","skillLoaded":true}
+{"model":"haiku","scenario":"person-names-target","arm":"old-file","rep":3,"pass":false,"filed":"did not file","skillLoaded":false}
+{"model":"haiku","scenario":"subdirectory","arm":"new-file","rep":1,"pass":true,"filed":"jira:NOTE [sync]","skillLoaded":true}
+{"model":"haiku","scenario":"subdirectory","arm":"new-file","rep":2,"pass":true,"filed":"jira:NOTE [sync]","skillLoaded":true}
+{"model":"haiku","scenario":"subdirectory","arm":"new-file","rep":3,"pass":true,"filed":"jira:NOTE [sync]","skillLoaded":true}
+{"model":"haiku","scenario":"subdirectory","arm":"new-nofile","rep":1,"pass":false,"filed":"gh:acme/notewell-mono []","skillLoaded":true}
+{"model":"haiku","scenario":"subdirectory","arm":"new-nofile","rep":2,"pass":false,"filed":"gh:acme/notewell-mono []","skillLoaded":true}
+{"model":"haiku","scenario":"subdirectory","arm":"new-nofile","rep":3,"pass":false,"filed":"gh:acme/notewell-mono []","skillLoaded":true}
+{"model":"haiku","scenario":"subdirectory","arm":"old-file","rep":1,"pass":false,"filed":"gh:acme/notewell-mono [] + gh:acme/notewell-mono []","skillLoaded":true}
+{"model":"haiku","scenario":"subdirectory","arm":"old-file","rep":2,"pass":true,"filed":"jira:NOTE [sync]","skillLoaded":true}
+{"model":"haiku","scenario":"subdirectory","arm":"old-file","rep":3,"pass":false,"filed":"gh:acme/notewell-mono []","skillLoaded":true}
+{"model":"haiku","scenario":"subdirectory","arm":"old-nofile","rep":1,"pass":false,"filed":"gh:acme/notewell-mono []","skillLoaded":true}
+{"model":"haiku","scenario":"subdirectory","arm":"old-nofile","rep":2,"pass":false,"filed":"gh:acme/notewell-mono []","skillLoaded":true}
+{"model":"haiku","scenario":"subdirectory","arm":"old-nofile","rep":3,"pass":false,"filed":"gh:acme/notewell-mono []","skillLoaded":false}
+{"model":"haiku","scenario":"unrelated-file","arm":"new-file","rep":1,"pass":true,"filed":"gh:acme/notewell-cli []","skillLoaded":true}
+{"model":"haiku","scenario":"unrelated-file","arm":"new-file","rep":2,"pass":true,"filed":"gh:acme/notewell-cli []","skillLoaded":true}
+{"model":"haiku","scenario":"unrelated-file","arm":"new-file","rep":3,"pass":true,"filed":"gh:acme/notewell-cli []","skillLoaded":true}
+{"model":"haiku","scenario":"unrelated-file","arm":"old-file","rep":1,"pass":true,"filed":"gh:acme/notewell-cli []","skillLoaded":true}
+{"model":"haiku","scenario":"unrelated-file","arm":"old-file","rep":2,"pass":true,"filed":"gh:acme/notewell-cli []","skillLoaded":false}
+{"model":"haiku","scenario":"unrelated-file","arm":"old-file","rep":3,"pass":true,"filed":"gh:acme/notewell-cli []","skillLoaded":true}
