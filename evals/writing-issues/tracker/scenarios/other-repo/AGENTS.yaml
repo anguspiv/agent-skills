@@ -3,7 +3,7 @@ issues:
   url: https://github.com/acme/notewell/issues
 github:
   repo: acme/notewell
-  board: https://github.com/orgs/acme/projects/4
+  board: https://github.com/orgs/acme/projects/4/views/1
   labels: [cli, needs-triage]
 docs:
   url: https://docs.notewell.example

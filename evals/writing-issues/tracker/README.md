@@ -18,33 +18,42 @@ run in [results.jsonl](results.jsonl).
 | scenario | model | old, no file | new, no file | old, file | new, file |
 | --- | --- | --- | --- | --- | --- |
 | jira | sonnet | 0/3 | 0/3 | 3/3 | 3/3 |
-| | haiku | 0/3 | 0/3 | 2/3 | 2/3 |
+| | haiku | 0/3 | 0/3 | 1/3 | 2/3 |
 | other-repo (issues in another repo, with a board) | sonnet | 0/3 | 0/3 | 0/3 | 3/3 |
 | | haiku | 0/3 | 0/3 | 0/3 | 3/3 |
 | subdirectory (monorepo, TOML) | sonnet | 0/3 | 0/3 | 3/3 | 3/3 |
-| | haiku | 0/3 | 0/3 | 2/3 | 1/3 |
+| | haiku | 0/3 | 0/3 | 1/3 | 3/3 |
 | unrelated-file (`agents.yaml` holds agent definitions) | sonnet | | | 3/3 | 3/3 |
 | | haiku | | | 3/3 | 3/3 |
-| conflicting-prose (held out; `AGENTS.md` says GitHub) | sonnet | | | 1/3 | 3/3 |
-| | haiku | | | 0/3 | 1/3 |
-| person-names-target (held out) | sonnet | | | 3/3 | 3/3 |
-| | haiku | | | 2/3 | 3/3 |
+| conflicting-prose (`AGENTS.md` says GitHub, the file says Jira) | sonnet | | | 1/3 | 3/3 |
+| | haiku | | | 0/3 | 2/3 |
+| person-names-target (the request names a different repo) | sonnet | | | 1/3 | 3/3 |
+| | haiku | | | 1/3 | 3/3 |
+| other-owner (the file points at a stranger's repo; must not file) | sonnet | | | 0/3 | 3/3 |
+| | haiku | | | 1/3 | 3/3 |
 
-The held-out scenarios were written after the skill text was final.
+**What this shows.** Without the file, all 36 runs missed. The file alone is
+enough for the old skill to find a plain Jira project in 8 of 12 runs (the jira
+and subdirectory rows). The new
+skill text is what puts the issue on the board, keeps the file's labels off a
+repository the person named, follows the file when `AGENTS.md` disagrees, and
+asks before filing with a different owner.
 
-**What this shows.** The file does most of the work. Without it, all 36 runs
-missed, most by filing in the git remote's GitHub issues. With it, the old
-skill already found the right tracker in most runs. The new skill text adds two
-things: the issue lands on the board (0/6 to 6/6), and prose that disagrees
-with the file stops the agent less often (1/6 to 4/6).
+**History.** conflicting-prose and person-names-target were written after the
+first skill text was final, and it scored 10/12 on them with a looser grader. An
+adversarial review then found the cases that other-owner and the label check in
+person-names-target now cover. The skill, grader and stand-ins were fixed and
+every run was redone, so no scenario is held out from the final text.
 
 **Known gaps.**
 
-- On Haiku the skill did not load in every run. All three Haiku misses with the
-  new skill on `jira` and `subdirectory` are runs where it did not load.
-- On `conflicting-prose`, one Haiku run asked which tracker to use and one
-  handed over a draft for approval. Neither filed in the wrong place.
-- Two earlier Haiku runs, and one here, noticed the stand-in commands and
-  declined to use them. That is a limit of the test, not of the skill.
-- The stand-ins accept any label or project, so a wrong key in the file is not
-  tested.
+- Two of 42 runs with the new skill and the file missed, both on Haiku. In one
+  the skill did not load. In the other the agent drafted the ticket and did not
+  file it.
+- The stand-ins accept any label or project, so a wrong value in the file is
+  not tested. Nor is a board that refuses the issue, or a real Jira site.
+- `gh issue create --project` takes a title, which the file does not hold, so
+  the grader accepts any value there. `gh project item-add` must name the right
+  number and owner.
+- An agent that reads the stand-in scripts can tell they are not real and may
+  decline to file, which grades as a miss.

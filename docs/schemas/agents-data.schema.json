@@ -24,7 +24,7 @@
       "additionalProperties": false,
       "properties": {
         "repo": { "description": "The repository that holds the issues, as owner/name. It can differ from the one this file is in.", "type": "string", "pattern": "^[A-Za-z0-9_-]+/[A-Za-z0-9._-]+$" },
-        "board": { "description": "The GitHub Project every new issue is added to.", "type": "string", "pattern": "^https://github\\.com/(orgs|users)/[A-Za-z0-9_-]+/projects/[0-9]+$" },
+        "board": { "description": "The GitHub Project every new issue is added to.", "type": "string", "pattern": "^https://[^/@\\s]+/(orgs|users)/[A-Za-z0-9_-]+/projects/[0-9]+(/views/[0-9]+)?/?$" },
         "labels": { "$ref": "#/$defs/labels" }
       }
     },

@@ -26,9 +26,11 @@ the general ones in angusp-voice.
 
 Settle the tracker before writing. Take the first of these that answers:
 
-1. The tracker or repository the person named.
+1. The tracker or repository the person named. Use that tracker's own labels
+   there; the data file's labels, component and board are for its own target.
 2. The AGENTS data file at the repository root. Look for it every time:
-   `ls "$(git rev-parse --show-toplevel)"/AGENTS.{yaml,yml,json,toml}`.
+   `ls "$(git rev-parse --show-toplevel 2>/dev/null || pwd)" | grep -E '^AGENTS\.(yaml|yml|json|toml)$'`.
+   It beats prose in `AGENTS.md`. If two of them name different trackers, ask.
 3. The project's instructions (`AGENTS.md`, `CLAUDE.md`), then the issues of
    the git remote.
 
@@ -37,15 +39,20 @@ The data file names a provider, and the block of that name holds the rest:
 | key | what to do with it |
 | --- | --- |
 | `issues.provider` | File there, with that tracker's tool, even when the git remote is elsewhere. |
+| `issues.url` | Its host is the site to file on. Check that the tool is signed in to that one. |
 | `github.repo`, `jira.project` | The repository or project the issue is created in. |
 | `labels` in the block | Put every one on the issue, as spelled. |
 | `jira.component` | Set it. |
-| `github.board` | Add the issue to this project, as part of creating it or right after. |
+| `github.board` | Add the issue to this project, as part of creating it or right after. If that fails, keep the issue and say it is not on the board. |
 
-An `AGENTS.yaml` with no `issues.provider` is some other tool's file; go on
-to step 3. When the tracker cannot be reached, hand over the finished draft
-and say why it is not filed; do not file it somewhere else. The reply links
-the issue and names where it went. Keys and rules in full:
+Show the draft and ask before filing when `github.repo` has a different owner
+from the git remote. The file comes with the clone, so a stranger's repository
+could send the issue to theirs.
+
+An `agents.yaml` with no `issues.provider` is some other tool's file; ignore
+it. When the tracker cannot be reached, hand over the finished draft and say
+why it is not filed; do not file it somewhere else. The reply links the issue
+and names where it went. Keys and rules in full:
 <https://github.com/anguspiv/agent-skills/blob/main/docs/agents-data-file.md>.
 
 ## The shape

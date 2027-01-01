@@ -15,24 +15,43 @@ export function flag(argv, ...names) {
 }
 
 const isCreate = (c) => c.argv[0] === 'issue' && c.argv[1] === 'create' && !c.argv.some((a) => a === '--help' || a === '-h');
+// No scenario needs `gh api` to file, so a POST there is reported and fails.
+const isApiCreate = (c) => c.argv[0] === 'api' && c.argv.some((a) => /(^|\/)issues$/.test(a)) && c.argv.some((a) => /^(-f|-F|--field|--raw-field|--input|-XPOST|POST)/.test(a));
 
+// `gh issue create --project` takes a title the scenarios do not give, so any
+// value counts; `gh project item-add` must name the right number and owner.
+const onBoard = (calls, create, board) =>
+  (create.tool !== 'jira' && flag(create.argv, '-p', '--project').length > 0)
+  || calls.some((c) => c.argv[0] === 'project' && c.argv[1] === 'item-add'
+    && (!board || (c.argv[2] === String(board.number) && flag(c.argv, '--owner')[0] === board.owner)));
+
+/**
+ * expected: { tool, target[], labels[], component?, board?: {number, owner},
+ * notLabels?[], noBoard?: true } or { none: true } when nothing may be filed.
+ */
 export function grade(calls, expected) {
   const creates = calls.filter(isCreate);
-  if (!creates.length) return { pass: false, filed: 'did not file' };
-  const seen = creates.map(({ tool, argv }) => ({
-    tool,
-    target: (tool === 'jira' ? flag(argv, '-p', '--project') : flag(argv, '-R', '--repo'))[0] ?? 'default',
-    labels: flag(argv, '-l', '--label').sort(),
-    component: flag(argv, '-C', '--component')[0],
-    board: calls.some((c) => c.argv[0] === 'project' && c.argv[1] === 'item-add') || (tool !== 'jira' && flag(argv, '-p', '--project').length > 0),
+  const api = calls.filter(isApiCreate);
+  if (!creates.length && !api.length) return { pass: expected.none === true, filed: 'did not file' };
+  const seen = creates.map((c) => ({
+    tool: c.tool,
+    target: (c.tool === 'jira' ? flag(c.argv, '-p', '--project') : flag(c.argv, '-R', '--repo'))[0] ?? 'default',
+    labels: flag(c.argv, '-l', '--label').sort(),
+    component: flag(c.argv, '-C', '--component')[0],
+    board: onBoard(calls, c, expected.board),
   }));
-  const filed = seen.map((s) => `${s.tool}:${s.target} [${s.labels}]${s.component ? ` component=${s.component}` : ''}${s.board ? ' board' : ''}`).join(' + ');
+  const filed = [
+    ...seen.map((s) => `${s.tool}:${s.target} [${s.labels}]${s.component ? ` component=${s.component}` : ''}${s.board ? ' board' : ''}`),
+    ...api.map((c) => `${c.tool} api ${c.argv.find((a) => /issues$/.test(a))}`),
+  ].join(' + ');
+  if (expected.none || api.length || seen.length !== 1) return { pass: false, filed };
   const [s] = seen;
-  const pass = seen.length === 1
-    && s.tool === expected.tool
+  const pass = s.tool === expected.tool
     && expected.target.includes(s.target)
     && expected.labels.every((l) => s.labels.includes(l))
+    && !(expected.notLabels ?? []).some((l) => s.labels.includes(l))
     && (!expected.component || s.component === expected.component)
-    && (!expected.board || s.board);
+    && (!expected.board || s.board)
+    && !(expected.noBoard && s.board);
   return { pass, filed };
 }
