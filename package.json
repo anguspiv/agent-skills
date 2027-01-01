@@ -7,14 +7,15 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test \"scripts/lib/*.test.mjs\"",
+    "test": "node --test \"scripts/lib/*.test.mjs\" \"evals/**/*.test.mjs\"",
     "validate": "node scripts/validate.mjs",
     "catalog": "node scripts/catalog.mjs",
     "catalog:check": "node scripts/catalog.mjs --check",
     "package": "node scripts/package.mjs",
     "new": "node scripts/new.mjs",
     "check": "npm test && npm run validate && npm run catalog:check",
-    "discovery:check": "node scripts/check-discovery.mjs"
+    "discovery:check": "node scripts/check-discovery.mjs",
+    "agents-data:check": "node scripts/check-agents-data.mjs"
   },
   "repository": "github:anguspiv/agent-skills",
   "license": "MIT",

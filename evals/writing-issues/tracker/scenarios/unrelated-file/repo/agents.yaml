@@ -1,0 +1,9 @@
+# Crew definitions, loaded by scripts/crew.py
+researcher:
+  role: Finds prior art for a feature
+  model: large
+  tools: [web_search]
+triager:
+  role: Sorts incoming Jira tickets for the OPS project
+  model: small
+  tools: [jira]

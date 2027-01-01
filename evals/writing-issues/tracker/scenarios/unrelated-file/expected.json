@@ -1,0 +1,1 @@
+{ "tool": "gh", "target": ["default", "acme/notewell-cli"], "labels": [] }

@@ -1,0 +1,7 @@
+[issues]
+provider = "jira"
+url = "https://acme.atlassian.net/browse/NOTE"
+
+[jira]
+project = "NOTE"
+labels = ["sync"]

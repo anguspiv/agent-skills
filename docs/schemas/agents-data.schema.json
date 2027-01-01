@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://anguspiv.github.io/agent-skills/schemas/agents-data.schema.json",
+  "title": "AGENTS data file",
+  "description": "Where a project's issues and docs live, for agent skills to read. See https://github.com/anguspiv/agent-skills/blob/main/docs/agents-data-file.md",
+  "type": "object",
+  "required": ["issues"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "issues": {
+      "description": "Where this project's issues are tracked.",
+      "type": "object",
+      "required": ["provider", "url"],
+      "additionalProperties": false,
+      "properties": {
+        "provider": { "description": "The tracker. The block of the same name holds its details.", "enum": ["github", "jira"] },
+        "url": { "description": "Page a person opens to see the issues.", "$ref": "#/$defs/url" }
+      }
+    },
+    "github": {
+      "type": "object",
+      "required": ["repo"],
+      "additionalProperties": false,
+      "properties": {
+        "repo": { "description": "The repository that holds the issues, as owner/name. It can differ from the one this file is in.", "type": "string", "pattern": "^[A-Za-z0-9_-]+/[A-Za-z0-9._-]+$" },
+        "board": { "description": "The GitHub Project every new issue is added to.", "type": "string", "pattern": "^https://github\\.com/(orgs|users)/[A-Za-z0-9_-]+/projects/[0-9]+$" },
+        "labels": { "$ref": "#/$defs/labels" }
+      }
+    },
+    "jira": {
+      "type": "object",
+      "required": ["project"],
+      "additionalProperties": false,
+      "properties": {
+        "project": { "description": "The project key, such as PAY.", "type": "string", "pattern": "^[A-Z][A-Z0-9_]+$" },
+        "component": { "description": "The component set on every new issue.", "type": "string", "minLength": 1 },
+        "labels": { "$ref": "#/$defs/labels", "items": { "pattern": "^\\S+$" } }
+      }
+    },
+    "docs": {
+      "type": "object",
+      "required": ["url"],
+      "additionalProperties": false,
+      "properties": {
+        "url": { "description": "Where the project's documentation is published.", "$ref": "#/$defs/url" }
+      }
+    }
+  },
+  "allOf": [
+    { "if": { "properties": { "issues": { "properties": { "provider": { "const": "github" } } } } }, "then": { "required": ["github"] } },
+    { "if": { "properties": { "issues": { "properties": { "provider": { "const": "jira" } } } } }, "then": { "required": ["jira"] } }
+  ],
+  "$defs": {
+    "url": { "type": "string", "pattern": "^https?://[^/@\\s]+(/\\S*)?$" },
+    "labels": {
+      "description": "Labels put on every new issue, spelled as the tracker spells them.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    }
+  }
+}

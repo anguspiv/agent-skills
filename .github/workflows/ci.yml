@@ -32,6 +32,8 @@ jobs:
           done
       - name: npx skills finds every skill
         run: npm run discovery:check
+      - name: AGENTS data file schema and examples
+        run: npm run agents-data:check
       - name: Package release assets (smoke)
         run: npm run package && ls -la dist
 

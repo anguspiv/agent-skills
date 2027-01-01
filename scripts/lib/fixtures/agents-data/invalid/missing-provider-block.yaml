@@ -1,0 +1,3 @@
+issues:
+  provider: jira
+  url: https://example.atlassian.net/browse/SHOP

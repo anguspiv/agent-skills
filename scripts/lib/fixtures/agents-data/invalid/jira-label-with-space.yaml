@@ -1,0 +1,6 @@
+issues:
+  provider: jira
+  url: https://example.atlassian.net/browse/SHOP
+jira:
+  project: SHOP
+  labels: [two words]

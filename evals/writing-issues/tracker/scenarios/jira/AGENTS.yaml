@@ -1,0 +1,7 @@
+issues:
+  provider: jira
+  url: https://acme.atlassian.net/browse/PAY
+jira:
+  project: PAY
+  component: checkout
+  labels: [refunds-squad, from-agent]

@@ -1,0 +1,4 @@
+{
+  "issues": { "provider": "jira", "url": "https://acme.atlassian.net/browse/FIN" },
+  "jira": { "project": "FIN", "component": "exports" }
+}

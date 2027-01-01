@@ -68,5 +68,6 @@ npm test                 # unit tests for the scripts
 npm run validate         # frontmatter and layout rules
 npm run catalog:check    # generated files are current
 npm run discovery:check  # npx skills lists every skill (needs network)
+npm run agents-data:check # AGENTS data file schema and examples (needs network)
 claude plugin validate --strict .
 ```

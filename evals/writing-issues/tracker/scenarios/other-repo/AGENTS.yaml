@@ -1,0 +1,9 @@
+issues:
+  provider: github
+  url: https://github.com/acme/notewell/issues
+github:
+  repo: acme/notewell
+  board: https://github.com/orgs/acme/projects/4
+  labels: [cli, needs-triage]
+docs:
+  url: https://docs.notewell.example
