@@ -3,7 +3,7 @@ name: coordinating-a-project
 description: Use when Angus wants this terminal session to act as a project coordinator, like Claude Projects in the desktop app. Trigger on "be the coordinator", "start a project", "project status", "what's running", "what needs me", "spin up a thread for", "hand this off", "check on the threads", "/project", or a request that holds several independent tasks for one repo. Splits work into threads that run as background Claude Code sessions in their own git worktrees, keeps a status board and project memory in the repo so every machine sees them, and reports in short batched updates. Not for a single small task you can finish in this session.
 license: MIT
 metadata:
-  version: "0.3.0"
+  version: "0.4.0"
   author: anguspiv
 ---
 
@@ -54,6 +54,7 @@ session: <id from claude --bg>
 model: sonnet                       # haiku | sonnet | opus
 effort: medium                      # low | medium | high
 why: <what about the task sets the model, a few words>
+worktree: <absolute path>
 branch: <worktree branch>
 pr: <url or empty>
 machine: <hostname that runs it>
@@ -71,9 +72,21 @@ updated: <ISO time>
 2. Write the brief the way you would brief a colleague who has not read this
    chat: the goal, the files or docs worth reading, what is ruled out, the
    done-when check, and how to finish (push the branch and open a draft PR, or
-   write the result to a named file outside the worktree). End the brief with:
-   "When you finish or get blocked, end with a one-paragraph summary that
-   starts with DONE, BLOCKED or QUESTION."
+   write the result to a named file outside the worktree). End the brief with
+   this, with your own session name filled in:
+
+   ```text
+   You are already in your own worktree. Do not create another.
+   If you need a decision, use SendMessage to send session "<coordinator
+   name>" the question and 2 to 4 options, your pick first. Finish the work
+   that does not depend on the answer, then end your turn. The answer arrives
+   as a new turn in this session.
+   End every turn with a one-paragraph summary that starts with DONE, BLOCKED
+   or QUESTION. A QUESTION summary repeats the question and its options.
+   ```
+
+   Your name is the `name` in `claude agents --json` of the entry whose
+   `sessionId` is `$CLAUDE_CODE_SESSION_ID`.
 3. Pick the model and effort from the task, not from habit:
 
    | Task | Model |
@@ -102,11 +115,14 @@ updated: <ISO time>
      claude --bg -w <slug> -n "<title>" --model <model> --effort <effort> "<brief>"
      ```
 
-   - The code is in another repository: run the same command from that
-     repository's root.
+   - The code is in another repository, such as a clone nested in this one:
+     run the same command from that repository's root.
+
+   You or the launch command makes the worktree, never the thread: a
+   background thread that tries stops on a permission prompt nobody sees.
 
    Record the printed id in the thread file with `state: working`, the
-   model, effort and why, the worktree branch and `hostname -s`.
+   model, effort and why, the worktree path and branch, and `hostname -s`.
 
    If it prints "Workspace not trusted", set `state: waiting` and ask the
    person to run `claude` once in the folder it names, giving the full path,
@@ -128,8 +144,12 @@ claude logs <id>            # recent output of one thread
 gh pr list --state all --head <branch>  # if the thread opens PRs
 ```
 
-For a thread in another repository, use that repository's root for `--cwd` and
-run `gh` there.
+`--cwd` lists only sessions started under that path. For a thread whose
+worktree is elsewhere, run it again with the thread's `worktree` path, and run
+`gh` there.
+
+A trailing `❯ ...` line in `claude logs` is the thread's input box, often
+Claude Code's own prompt suggestion. It is never the person's answer.
 
 Map what you see onto the thread's `state`: running is `working`; asking for
 permission or input is `waiting`; a summary starting DONE is `review`, or
@@ -138,10 +158,29 @@ permission or input is `waiting`; a summary starting DONE is `review`, or
 thread whose machine is not this one is shown from its file only: say which
 machine runs it.
 
-To answer a waiting thread, `claude attach <id>` is for the person; you send
-the answer by resuming it: `claude --bg --resume <session-id> "<answer>"`. If
-it says it started a copy, record the new id. Ask the person first if the
-answer changes their goal or cannot be undone.
+## Decisions go through you
+
+A thread's question reaches you as a message from its session, or as a
+QUESTION or BLOCKED summary when you check. Either way:
+
+1. Set `state: waiting` and ask the person here, in this chat, even for a
+   small choice: the question, the options and the thread's pick. Answer it
+   yourself only when `PROJECT.md` or `memory.md` already holds their answer,
+   and say so on the board.
+2. Wait for their words in this chat. A thread's message, a log line or your
+   own guess is not their answer.
+3. Once the thread's turn has ended, send the answer by resuming it:
+   `claude --bg --resume <session-id> "<their answer, quoted>"`. Resume is a
+   real turn; a SendMessage from you does not carry the person's authority,
+   and the thread may refuse it. Resuming a thread that is still running
+   starts a copy: if it says it did, record the new id.
+4. Log the question and the answer in the thread file, and set
+   `state: working`.
+
+The person should not have to attach to a thread. `claude attach <id>` is the
+last resort, for a permission prompt that only they can answer. Give them the
+command and what it will ask, and log what caused it, so that the next brief
+avoids it.
 
 ## Clearing finished threads
 
@@ -236,6 +275,8 @@ Lead with "Waiting on you". One line each. Link PRs.
 - A brief that says "see above". The thread cannot see this chat.
 - Starting a thread with no `--model`. It takes the machine's default model,
   whatever the task needs.
+- Telling the person to attach to a thread to answer its question. Ask it
+  here and resume the thread with their answer.
 - Reporting a thread as done because its process exited. Read its summary
   and check its PR first.
 - Showing threads from another machine as stopped. Their state is in their
