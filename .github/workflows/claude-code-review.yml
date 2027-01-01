@@ -21,7 +21,11 @@ concurrency:
 
 jobs:
   review:
-    if: github.event.pull_request.draft == false
+    # Skip the release-please PR: the action refuses runs started by a bot, and
+    # that PR only changes versions and changelogs.
+    if: >-
+      github.event.pull_request.draft == false &&
+      github.event.pull_request.user.login != 'github-actions[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
