@@ -38,7 +38,10 @@ For each scenario in `evals.json`:
 2. Make sure the busybar plugin is **not** installed
    (`claude plugin list` should not show `busybar`).
 3. Start a fresh session in an empty folder:
-   `claude -p "<prompt>" --output-format stream-json --verbose --permission-mode auto`.
+   `claude -p "<prompt>" --output-format stream-json --verbose --permission-mode auto --strict-mcp-config --mcp-config '{"mcpServers":{}}'`.
+   Keep connectors off: without the skill, "turn the bar down and mute it" once
+   muted a Sonos soundbar. Don't name the skill, this repo or a bar tool in a
+   deny rule or folder name, because the run can read both.
 4. Let it finish. If it asks a question, resume once (`--resume`) with the
    answer a normal user would give, and keep both turns.
 5. Save the transcript to `baselines/<id>-without.md`.
@@ -53,8 +56,7 @@ scenario, cut the skill back to the rules that something failed, or drop it.
 
 ## 3. Re-run with the skill
 
-Install the plugin from the checkout
-(`claude plugin marketplace add ~/workspace/agent-skills`, then
-`claude plugin install busybar@anguspiv-skills`), repeat step 2, and save to
+Add `--plugin-dir ~/workspace/agent-skills/plugins/busybar` to the command,
+which loads the plugin for that run only, repeat step 2, and save to
 `baselines/<id>-with.md`. Fix the skill for every assertion that still
 fails, and bump its version.
