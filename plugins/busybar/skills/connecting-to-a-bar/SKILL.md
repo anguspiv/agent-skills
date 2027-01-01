@@ -3,7 +3,7 @@ name: connecting-to-a-bar
 description: Use before any work that touches a BUSY Bar, the desk display from busy.app. Finding it over USB, Wi-Fi or BUSY Bar Emulator, authenticating to its local HTTP API or the busy.app cloud API, reading its firmware version, and getting the API spec for that version. Trigger on "BUSY Bar", "busybar", "my bar", "is my bar connected", "show X on the bar", "make a bar app", a token from cloud.busy.app, 10.0.4.20, 127.0.0.1:8640, BUSYBAR_TOKEN, @busy-app/* or busylib. Every other busybar skill assumes this one ran first.
 license: MIT
 metadata:
-  version: "0.1.1"
+  version: "0.1.2"
   author: anguspiv
 ---
 
@@ -76,7 +76,7 @@ curl -s -m 5 ${BUSYBAR_TOKEN:+-H} ${BUSYBAR_TOKEN:+"X-API-Token: $BUSYBAR_TOKEN"
 
 ## 3. Get the spec for that firmware
 
-Use `version` from `/api/status/firmware` (such as `1.5.1`), not
+Use `version` from `/api/status/firmware` (such as `1.6.2`), not
 `api_semver` from `/api/version`.
 
 - From the bar: `http://<bar>/openapi.yaml`, or the page at `http://<bar>/docs`.
@@ -84,9 +84,11 @@ Use `version` from `/api/status/firmware` (such as `1.5.1`), not
   `https://api.busy.app/busybar/openapi.yaml?Name=<version>` (rendered at
   `https://api.busy.app/busybar/docs?urls.primaryName=<version>`).
 
-Spec paths start with `/busybar/`. On the bar, swap that for `/api/`
-(`/busybar/display/draw` is `http://<bar>/api/display/draw`). Through the
-cloud, keep `/busybar/`. Take endpoints, field names, font names and enum
+On the bar, every path starts with `/api/`; through the cloud, with
+`/busybar/`. A spec may use either, so swap the prefix to match your route
+(`/busybar/display/draw` is `http://<bar>/api/display/draw`). Operations
+marked `x-local-only` do not exist in the cloud. Take endpoints, field names,
+font names and enum
 values from that spec, and use only what that version has. When a guide or
 example disagrees with it, the spec wins.
 
@@ -117,7 +119,8 @@ Before installing the emulator, say what it downloads and wait for a yes.
   `GET /api/screen?display=0` and say what is on it. Decoding is in
   [references/screen.md](references/screen.md).
 - `409` means something with higher priority holds the screen, usually a
-  running BUSY session. Report it. Don't retry, and don't stop the user's
+  BUSY session or a running app. Report it. Don't retry, and don't stop the
+  user's
   session to make room.
 
 ## Common mistakes

@@ -19,14 +19,15 @@ evals/controlling-a-bar/record-fixtures.sh
 ```
 
 It reads the session, both cards, the timezone, brightness and volume; draws
-`EVALS` and captures the screen; then starts a 25-minute session on the BUSY
+`EVALS` at the default priority and at 60 and captures the screen; then starts a 25-minute session on the BUSY
 card, tries draws at the default priority, 90 and 100, pauses, and stops the
 session. It stops the session and clears its drawing even if it fails part
 way. Each write leaves `<name>.status` and `<name>.json`.
 
 Read the files in `fixtures/` before committing them. They hold device
-responses only. The `*-during-session*.status` files settle the open question
-in the plan: whether a draw at priority 90 or more gets past a session.
+responses only. The ones here are from firmware 1.6.2, recorded 2027-01-01 with
+the Clock app running. They settle the open question in the plan: a session
+refuses every draw (`409`), at priority 90 and 100 and while paused.
 
 ## 2. Run the baseline (no skill)
 
