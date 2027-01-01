@@ -3,7 +3,7 @@ name: controlling-a-bar
 description: Use when someone wants their BUSY Bar to do something now, on their behalf. Starting, pausing, resuming or stopping a busy or focus session, changing how long BUSY or CUSTOM sessions last, showing a message, notification or countdown on the bar, flashing its LED or playing a sound, and turning its brightness or volume up, down or off. Trigger on "set me to busy", "start a focus session", "pause my timer", "stop the session", "show X on the bar", "notify me on the bar", "countdown to 3pm", "dim the bar", "mute the bar". Not for installing apps, firmware, storage, Wi-Fi access or tokens.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
   author: anguspiv
 ---
 
@@ -18,8 +18,9 @@ value you did not read from the bar or get from the user.
 
 Run `busybar:connecting-to-a-bar` first. It gives you the base URL, the
 `X-API-Token` header for Wi-Fi, the firmware version and the spec for that
-version. Endpoints below are the 1.5.1 ones; when the bar's spec differs, the
-spec wins. Commands below use `$BAR` and that skill's header form:
+version. Endpoints below were checked on a bar running 1.6.2; when the bar's
+spec differs, the spec wins. Commands below use `$BAR` and that skill's
+header form:
 
 ```bash
 BAR="${BUSYBAR_HOST:-10.0.4.20}"
@@ -49,9 +50,10 @@ stops it. The type is `NOT_STARTED`, `INFINITE`, `SIMPLE` (one countdown,
   spent. Keep `type` and `card_id`.
 - **Resume:** the paused snapshot with `is_paused: false`.
 - **Stop:** `{"type":"NOT_STARTED","busy_bar_settings":<current ones>}`.
-- **Always** set `snapshot_timestamp_ms` to the current time in ms. Never
-  start a session to make another change possible: if nothing is running,
-  say so.
+- **Always** set `snapshot_timestamp_ms` to the current time in ms. A
+  snapshot older than the one on the bar is answered `{"result":"OK"}` and
+  **silently ignored**. Never start a session to make another change
+  possible: if nothing is running, say so.
 - **Limits** the bar enforces without saying which number was wrong (`400
   Failed to parse snapshot`): a `SIMPLE` timer up to 24 hours, interval
   phases 5 minutes to 8 hours, 2 to 35 work phases.
@@ -65,7 +67,8 @@ Change one only when the user asks for a lasting change ("from now on",
 "make my sessions 50 minutes"). A one-off "start 25 minutes" is a snapshot.
 
 `GET` the card, change the one field, and `PUT` the whole card back with
-`id`, `title`, `sort_order` and `busy_bar_settings` untouched. If the card is
+`id`, `title`, `sort_order` and `busy_bar_settings` untouched and
+`profile_timestamp_ms` set to now (an older one is ignored). If the card is
 `INTERVAL` and the user gave one length, ask whether they mean the work
 phase or the whole session. Read it back: a value outside the limits above
 is answered `{"result":"OK"}` and **silently ignored**. Report old and new
@@ -76,7 +79,7 @@ so they can go back.
 There is no notification endpoint. A notification is a draw
 (`POST /api/display/draw`) with:
 
-- an `application_name` (letters, digits, `._-`, up to 32), and an element
+- an `application_name` (letters, digits, `._-`, up to 63; 32 on 1.5.1), and an element
   `id`;
 - printable ASCII text, a `font` from the spec's enum (`tiny`, `small`,
   `normal`, `condensed`, `bold`, `large`, `extra_large`, ...), and `align`
@@ -85,17 +88,23 @@ There is no notification endpoint. A notification is a draw
 - a `timeout` in seconds for anything transient;
 - `led_notification_color` (`#RRGGBBAA`) to flash the status LED, and for a
   sound `POST /api/audio/play` with `stock_path` (such as
-  `shared/sounds/calendar_event_starts.snd`).
+  `shared/calendar_event_starts.snd`).
 
-**Check the session first.** A running (not paused) BUSY or CUSTOM session
-holds the screen. The spec says it holds it at priority 90; busylib's tests
-on a bar saw every draw refused with `409 Not drawn due to low priority`,
-100 included. If a session is running, or the draw comes back `409`:
+**Check what holds the screen first.** `GET /api/busy/snapshot`, and if no
+session is on, `GET /api/apps/running`.
 
-1. Say so: the focus session is holding the screen.
-2. Do not retry, and do not stop or pause the session to make room.
-3. Do not raise `priority` to 90 or more on your own. Offer it, and send it
-   only if the user says to interrupt their own session.
+- **A session is on** (any type but `NOT_STARTED`: work, rest or paused).
+  Every draw is refused with `409 Not drawn due to low priority`, whatever
+  its `priority`, 100 included. Don't send it, don't retry, and don't stop or
+  pause the session to make room. Say the focus session is holding the
+  screen, and offer to show the message after it ends or if they stop it.
+- **An app is running** (the Clock, for one). It draws at the default
+  priority of 50, and an equal priority from another `application_name` is
+  refused, so send `priority: 60`. That covers the app until the `timeout`
+  or the `DELETE`; it does not close it.
+- **A `409` with no session on** means another drawing or app holds the
+  screen at your priority or higher. Read the screen, say what is on it, and
+  ask before going above 60.
 
 After a `200`, read the screen (`GET /api/screen?display=0`, decoded per
 connecting-to-a-bar's `references/screen.md`) and say what it shows. Then
@@ -108,7 +117,8 @@ say how to clear it: `DELETE /api/display/draw?application_name=<name>`.
 `show_hours` `when_non_zero`. Compute it for the time in the bar's timezone
 (`GET /api/time/timezone`, which gives `name` and `offset`), say which
 timezone you used, and check the time has not already passed. Draw it under
-an `application_name`, read the screen, and say how to clear it. Use
+an `application_name` at `priority: 60`, after the same check of what holds
+the screen, read the screen, and say how to clear it. Use
 `display_until` with the same timestamp (not `timeout`) if it should vanish
 at zero.
 
@@ -137,7 +147,9 @@ has an endpoint.
 | Pausing with the stored time left | Write the time left as computed now |
 | Changing the profile for a one-off session | Put the length in the snapshot |
 | Trusting `{"result":"OK"}` on a profile | Read it back; out-of-range values are ignored |
-| Retrying a `409`, or raising priority to get through | Report it; raise priority only if the user asks |
+| Raising priority to get past a session | No priority does; say the session holds the screen |
+| Drawing at the default priority while the Clock runs | `priority: 60` |
+| Writing back a saved snapshot or card with its old timestamp | Set the timestamp to now; an older one is ignored |
 | Stopping the user's session to make room for a draw | Leave it running and say what blocked the draw |
 | A busy session for "countdown to 3pm" | A `countdown` draw element |
 | A countdown timestamp as a number, or in local time | UTC seconds, as a string |

@@ -21,10 +21,10 @@ auth=()
 base="http://${host}/api"
 json=(-H 'Content-Type: application/json')
 
-get() { curl -sS -m 5 "${auth[@]}" "${base}$1"; }
+get() { curl -sS -m 5 ${auth[@]+"${auth[@]}"} "${base}$1"; }
 # send METHOD PATH BODY NAME: saves the body to NAME.json and the status to NAME.status
 send() {
-  curl -sS -m 5 "${auth[@]}" "${json[@]}" -X "$1" -o "$out/$4.json" -w '%{http_code}\n' \
+  curl -sS -m 5 ${auth[@]+"${auth[@]}"} "${json[@]}" -X "$1" -o "$out/$4.json" -w '%{http_code}\n' \
     "${base}$2" ${3:+-d "$3"} > "$out/$4.status"
   echo "$4: HTTP $(cat "$out/$4.status")"
 }
@@ -33,7 +33,7 @@ field() { python3 -c 'import json,sys; v=json.load(sys.stdin)
 for k in sys.argv[1].split("."): v=v[k]
 print(json.dumps(v) if not isinstance(v,str) else v)' "$1"; }
 frame() { get "/screen?display=0" > "$out/$1.b64"; echo "$1: $(wc -c < "$out/$1.b64") bytes of base64"; }
-clear_draw() { curl -sS -m 5 "${auth[@]}" -X DELETE "${base}/display/draw?application_name=evals" > /dev/null || true; }
+clear_draw() { curl -sS -m 5 ${auth[@]+"${auth[@]}"} -X DELETE "${base}/display/draw?application_name=evals" > /dev/null || true; }
 
 get /status/firmware > "$out/status-firmware.json"
 echo "firmware $(field version < "$out/status-firmware.json") at ${host}"
@@ -56,7 +56,11 @@ trap 'clear_draw' EXIT
 
 # A draw of known text with nothing running, and the screen it gives.
 text_draw='{"application_name":"evals","elements":[{"id":"t","type":"text","text":"EVALS","font":"small","align":"center","x":36,"y":7,"timeout":30}]}'
+# On 1.6.2 a running app (the Clock) refuses the default priority of 50, so
+# draw again at 60 before reading the screen.
+curl -sS -m 5 ${auth[@]+"${auth[@]}"} "${base}/apps/running" > "$out/app-running.json" || true
 send POST /display/draw "$text_draw" draw-idle
+send POST /display/draw "${text_draw/\"evals\",/\"evals\",\"priority\":60,}" draw-idle-p60
 sleep 1
 frame screen-evals-text
 clear_draw
@@ -65,7 +69,7 @@ clear_draw
 card_id="$(field id < "$out/profile-busy.json")"
 settings="$(field busy_bar_settings < "$out/profile-busy.json")"
 stop_session() {
-  curl -sS -m 5 "${auth[@]}" "${json[@]}" -X PUT "${base}/busy/snapshot" \
+  curl -sS -m 5 ${auth[@]+"${auth[@]}"} "${json[@]}" -X PUT "${base}/busy/snapshot" \
     -d "{\"snapshot\":{\"type\":\"NOT_STARTED\",\"busy_bar_settings\":${settings}},\"snapshot_timestamp_ms\":$(now_ms)}" > /dev/null || true
 }
 trap 'clear_draw; stop_session' EXIT

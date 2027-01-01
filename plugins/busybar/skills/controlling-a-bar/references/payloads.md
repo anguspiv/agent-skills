@@ -1,8 +1,8 @@
-# Payloads (firmware 1.5.1)
+# Payloads (firmware 1.6.2)
 
-Checked against the 1.5.1 spec (API 27.16.0) and busylib's timer and
-notification code, 2026-12. Take field names from the bar's own spec when it
-differs. `<...>` marks values you read from the bar, never ones you make up.
+Checked against the 1.6.2 spec (API 29.1.0) and on a bar, 2027-01-01. Take
+field names from the bar's own spec when it differs. `<...>` marks values you
+read from the bar, never ones you make up.
 
 ## Read the session and the cards
 
@@ -98,6 +98,7 @@ with no error.
 ```bash
 bar -X POST -H 'Content-Type: application/json' "http://$BAR/api/display/draw" -d '{
   "application_name": "claude",
+  "priority": 60,
   "led_notification_color": "#00FF00FF",
   "elements": [
     {"id": "msg", "type": "text", "text": "Deploy done", "font": "small",
@@ -105,7 +106,7 @@ bar -X POST -H 'Content-Type: application/json' "http://$BAR/api/display/draw" -
   ]
 }'
 bar -X POST -H 'Content-Type: application/json' "http://$BAR/api/audio/play" \
-  -d '{"application_name": "claude", "stock_path": "shared/sounds/calendar_event_starts.snd"}'
+  -d '{"application_name": "claude", "stock_path": "shared/calendar_event_starts.snd"}'
 ```
 
 Text wider than the panel: give `width: 72` and a `scroll_rate`, or use a
@@ -123,6 +124,7 @@ t = d.datetime.now(tz).replace(hour=15, minute=0, second=0, microsecond=0)
 print(int(t.timestamp()))' "-08:00")
 bar -X POST -H 'Content-Type: application/json' "http://$BAR/api/display/draw" -d "{
   \"application_name\": \"claude\",
+  \"priority\": 60,
   \"elements\": [{\"id\": \"standup\", \"type\": \"countdown\", \"timestamp\": \"$ts\",
     \"direction\": \"time_left\", \"show_hours\": \"when_non_zero\",
     \"align\": \"center\", \"x\": 36, \"y\": 8, \"display_until\": \"$ts\"}]

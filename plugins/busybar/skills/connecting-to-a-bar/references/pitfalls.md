@@ -23,10 +23,13 @@ When a line stops being true, delete it.
 
 - **fw 1.5.1, 2026-12-10:** `GET /api/screen` returns base64 raw pixels, not
   the BMP the spec describes. See [screen.md](screen.md).
-- **fw 1.5.1 spec, 2026-12-10:** draw priority runs 1 to 100, default 50. A
-  standard built-in app holds 10 and an active BUSY or CUSTOM session 90.
-- **busylib integration tests, 2026-12:** even so, a running session refuses
-  every draw with `409`, priority 100 included.
+- **fw 1.6.2, 2027-01-01, seen on a bar:** draw priority runs 1 to 100,
+  default 50. A BUSY or CUSTOM session, paused included, refuses every draw
+  with `409`, priority 100 included.
+- **fw 1.6.2, 2027-01-01, seen on a bar:** a draw from another
+  `application_name` needs a strictly higher priority than what is on screen.
+  The Clock app counts as 50, so a default draw is refused while it runs and
+  51 is accepted.
 - **vendor guide 2026-12:** text is printable ASCII only (no degree sign, no
   emoji). The fonts `medium` and `big` from the "Widget with AI" page do not
   exist: take font names from the spec. Centre text with `align`
